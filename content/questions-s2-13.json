@@ -57,10 +57,10 @@
     },
     "legacy-s2-8": {
       "lesson": "s2-12",
-      "q": "倉庫 40 顆無線探頭每到整點同時回報，封包大量遺失，其他時間正常。下列哪個做法「無法」改善？",
+      "q": "倉庫停電後復電，40 顆無線探頭同時開機、同時重新連線補傳，封包大量遺失，之後逐漸恢復。下列哪個做法「無法」改善？",
       "o": [
-        "各探頭錯開回報時間，例如依編號分配不同秒數",
-        "每次回報前先等一段隨機長度的延遲再送出",
+        "重連也要錯開，例如依編號延後不同秒數",
+        "重連前先等一段隨機長度的延遲再送出",
         "把一部分探頭改到另一個頻道上發送",
         "把每顆探頭的發射功率調到最大"
       ],
@@ -68,13 +68,13 @@
       "e": "多台在同一時間、同一頻道發送，訊號會疊在一起造成碰撞；換高增益天線和加大功率一樣無效，還更耗電。",
       "sec": "wireless",
       "w": [
-        "錯開時間就不會同一秒搶送，能改善",
+        "錯開重連時間，就不會同一秒搶送",
         "隨機延遲把同時發送打散，能改善",
         "分到兩個頻道，同頻同時搶送的台數變少，能改善",
         "功率大只是每台更大聲，同時送照樣撞"
       ],
       "tip": "同時發送才掉包是碰撞：錯開時間或頻道，不是加大功率",
-      "fig": "<svg viewBox=\"0 0 380 222\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"三條時間軸：整點同時送，封包疊在同一刻而碰撞；加大功率封包變大仍疊在一起碰撞；錯開時間後封包各佔一格，不再撞\"><defs><marker id=\"q-legacy-s2-8-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><rect x=\"100\" y=\"14\" width=\"200\" height=\"44\" rx=\"4\" class=\"soft\"/><rect x=\"110\" y=\"22\" width=\"26\" height=\"16\" rx=\"3\" class=\"bad\"/><rect x=\"116\" y=\"28\" width=\"26\" height=\"16\" rx=\"3\" class=\"bad\"/><rect x=\"122\" y=\"34\" width=\"26\" height=\"16\" rx=\"3\" class=\"bad\"/><text x=\"8\" y=\"42\" class=\"t\">整點同時送</text><text x=\"312\" y=\"42\" class=\"t tb\">碰撞</text><rect x=\"100\" y=\"74\" width=\"200\" height=\"44\" rx=\"4\" class=\"soft\"/><rect x=\"108\" y=\"76\" width=\"34\" height=\"36\" rx=\"3\" class=\"bad\"/><rect x=\"116\" y=\"79\" width=\"34\" height=\"36\" rx=\"3\" class=\"bad\"/><rect x=\"124\" y=\"82\" width=\"34\" height=\"36\" rx=\"3\" class=\"bad\"/><text x=\"8\" y=\"102\" class=\"t\">加大功率</text><text x=\"312\" y=\"102\" class=\"t tb\">碰撞</text><rect x=\"100\" y=\"134\" width=\"200\" height=\"44\" rx=\"4\" class=\"soft\"/><rect x=\"110\" y=\"148\" width=\"26\" height=\"16\" rx=\"3\" class=\"ok\"/><rect x=\"158\" y=\"148\" width=\"26\" height=\"16\" rx=\"3\" class=\"ok\"/><rect x=\"206\" y=\"148\" width=\"26\" height=\"16\" rx=\"3\" class=\"ok\"/><rect x=\"254\" y=\"148\" width=\"26\" height=\"16\" rx=\"3\" class=\"ok\"/><text x=\"8\" y=\"162\" class=\"t\">錯開時間</text><text x=\"312\" y=\"162\" class=\"t tb\">不再撞</text><line x1=\"100\" y1=\"196\" x2=\"296\" y2=\"196\" class=\"ln\" marker-end=\"url(#q-legacy-s2-8-arr)\"/><text x=\"304\" y=\"202\" class=\"t\">時間</text></svg>",
+      "fig": "<svg viewBox=\"0 0 380 222\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"三條時間軸：復電同時送，封包疊在同一刻而碰撞；加大功率封包變大仍疊在一起碰撞；錯開時間後封包各佔一格，不再撞\"><defs><marker id=\"q-legacy-s2-8-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><rect x=\"100\" y=\"14\" width=\"200\" height=\"44\" rx=\"4\" class=\"soft\"/><rect x=\"110\" y=\"22\" width=\"26\" height=\"16\" rx=\"3\" class=\"bad\"/><rect x=\"116\" y=\"28\" width=\"26\" height=\"16\" rx=\"3\" class=\"bad\"/><rect x=\"122\" y=\"34\" width=\"26\" height=\"16\" rx=\"3\" class=\"bad\"/><text x=\"8\" y=\"42\" class=\"t\">復電同時送</text><text x=\"312\" y=\"42\" class=\"t tb\">碰撞</text><rect x=\"100\" y=\"74\" width=\"200\" height=\"44\" rx=\"4\" class=\"soft\"/><rect x=\"108\" y=\"76\" width=\"34\" height=\"36\" rx=\"3\" class=\"bad\"/><rect x=\"116\" y=\"79\" width=\"34\" height=\"36\" rx=\"3\" class=\"bad\"/><rect x=\"124\" y=\"82\" width=\"34\" height=\"36\" rx=\"3\" class=\"bad\"/><text x=\"8\" y=\"102\" class=\"t\">加大功率</text><text x=\"312\" y=\"102\" class=\"t tb\">碰撞</text><rect x=\"100\" y=\"134\" width=\"200\" height=\"44\" rx=\"4\" class=\"soft\"/><rect x=\"110\" y=\"148\" width=\"26\" height=\"16\" rx=\"3\" class=\"ok\"/><rect x=\"158\" y=\"148\" width=\"26\" height=\"16\" rx=\"3\" class=\"ok\"/><rect x=\"206\" y=\"148\" width=\"26\" height=\"16\" rx=\"3\" class=\"ok\"/><rect x=\"254\" y=\"148\" width=\"26\" height=\"16\" rx=\"3\" class=\"ok\"/><text x=\"8\" y=\"162\" class=\"t\">錯開時間</text><text x=\"312\" y=\"162\" class=\"t tb\">不再撞</text><line x1=\"100\" y1=\"196\" x2=\"296\" y2=\"196\" class=\"ln\" marker-end=\"url(#q-legacy-s2-8-arr)\"/><text x=\"304\" y=\"202\" class=\"t\">時間</text></svg>",
       "figcap": "封包疊在同一刻就互撞；功率放大還是疊著，錯開時間才分得開"
     },
     "new-s2-13-1": {

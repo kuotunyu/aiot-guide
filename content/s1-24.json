@@ -272,7 +272,7 @@
    },
    "more": {
     "label": "三種溝通模式還有哪些代表技術",
-    "body": "<p>官方學習指引列的例子：</p><ul><li>請求－回應：HTTP、REST、gRPC、GraphQL。</li><li>非同步訊息驅動：AMQP、MQTT、Kafka。</li><li>RPC：gRPC、Apache Thrift、Apache Dubbo。</li></ul>"
+    "body": "<p>官方學習指引列的例子：</p><ul><li>請求－回應：HTTP、REST、gRPC、GraphQL。</li><li>非同步訊息驅動：AMQP、MQTT、Kafka。</li><li>RPC：gRPC、Apache Thrift、Apache Dubbo。</li></ul><p>有些教材改分四種模式：請求－回應、發布－訂閱、<b>Push–Pull</b>（生產者把資料推進佇列，消費者自己來取，兩邊速度不必一致）、<b>Exclusive Pair</b>（雙方建立一條專屬的持久雙向連線，WebSocket 是代表）。請求－回應每次各自獨立、伺服器不留狀態；Exclusive Pair 相反，連線存在期間雙方都要記住對方。</p>"
    }
   }
  ],

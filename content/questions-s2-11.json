@@ -182,5 +182,29 @@
       "fig": "<svg viewBox=\"0 0 400 244\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"4 支探頭每支每分鐘 6 筆，匯合成每分鐘 24 筆流進 36,000 筆的暫存，除以 24 得 1,500 分鐘，再除以 60 得 25 小時\"><defs><marker id=\"q-reserved-s2-11-2-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><text x=\"95\" y=\"34\" class=\"t tc\">每支每分 6 筆</text><circle cx=\"30\" cy=\"52\" r=\"11\" class=\"box\"/><circle cx=\"30\" cy=\"86\" r=\"11\" class=\"box\"/><circle cx=\"30\" cy=\"120\" r=\"11\" class=\"box\"/><circle cx=\"30\" cy=\"154\" r=\"11\" class=\"box\"/><line x1=\"41\" y1=\"52\" x2=\"150\" y2=\"52\" class=\"ln\"/><line x1=\"41\" y1=\"86\" x2=\"150\" y2=\"86\" class=\"ln\"/><line x1=\"41\" y1=\"120\" x2=\"150\" y2=\"120\" class=\"ln\"/><line x1=\"41\" y1=\"154\" x2=\"150\" y2=\"154\" class=\"ln\"/><line x1=\"150\" y1=\"52\" x2=\"150\" y2=\"154\" class=\"ln\"/><line x1=\"150\" y1=\"103\" x2=\"262\" y2=\"103\" class=\"la\" marker-end=\"url(#q-reserved-s2-11-2-arr)\"/><text x=\"206\" y=\"93\" class=\"tb tc\">每分 24 筆</text><text x=\"38\" y=\"188\" class=\"t tc\">4 支探頭</text><path d=\"M268,40 L280,170 L376,170 L388,40\" class=\"box\"/><text x=\"328\" y=\"90\" class=\"tb tc\">暫存</text><text x=\"328\" y=\"122\" class=\"tb tc\">36,000 筆</text><rect x=\"80\" y=\"198\" width=\"300\" height=\"38\" rx=\"6\" class=\"acc\"/><text x=\"230\" y=\"223\" class=\"th tc\">÷24＝1,500 分＝25 小時</text></svg>",
       "figcap": "先把 4 條流合成每分鐘總量，再拿暫存容量去除"
     }
-  }
+  },
+  "add": [
+    {
+      "id": "add-s2-11-1",
+      "subject": "s2",
+      "lesson": "s2-11",
+      "q": "冷鏈平台規定司機只能查自己那台車的車廂溫度。團隊在司機 App 上把其他車的選單藏起來，就認為做完了。哪個判斷最合理？",
+      "o": [
+        "夠了，使用者看不到選單就查不到",
+        "後端的服務介面也要檢查身分與權限",
+        "改成 App 直接連資料庫，少一層比較安全",
+        "連線已改用 HTTPS 加密，司機改不了車號"
+      ],
+      "a": 1,
+      "e": "前端只是操作畫面，可以被繞過；權限與核心規則放在後端，所有前端共用同一組服務介面，規則才只有一份。",
+      "sec": "system-overview",
+      "w": [
+        "畫面藏起來，請求仍可被直接送出",
+        "規則放後端，每個前端都繞不過",
+        "直連資料庫等於把資料庫交給每支手機",
+        "HTTPS 防中途竊聽，擋不住司機改請求"
+      ],
+      "tip": "前端管畫面，後端管規則與權限"
+    }
+  ]
 }

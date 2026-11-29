@@ -376,6 +376,13 @@
       "chapter": "s1-31"
     },
     {
+      "name": "壓力與效率",
+      "expr": "壓力 P = F ÷ A；效率 = 輸出功率 ÷ 輸入功率，輸出 = 輸入 − 損失",
+      "eg": "6,000 N 壓在 1.2 m² → 5,000 Pa = 5 kPa；輸入 2.5 kW、輸出 2.1 kW → 效率 84%",
+      "chapter": "s1-31",
+      "note": "1 Pa = 1 N/m²；交流功率要乘功率因數"
+    },
+    {
       "name": "取樣定理與週期",
       "expr": "fs > 2 × fmax；T = 1 / f",
       "eg": "最高 1 kHz → 取樣率要高於 2 kHz；1600 Hz 用 1000 Hz 取樣 → 看到 400 Hz；500 Hz 的週期是 2 ms",
@@ -495,7 +502,7 @@
         "https://ipd.nat.gov.tw/ipas/AIoT/"
       ],
       [
-        "官方學習資源（科一學習指引）",
+        "官方學習資源（科一學習指引、官方公告試題）",
         "https://ipd.nat.gov.tw/ipas/certification/AIOT/learning-resources"
       ],
       [
@@ -550,7 +557,7 @@
   "url": "https://kuotunyu.github.io/aiot-guide/",
   "repo": "https://github.com/kuotunyu/aiot-guide",
   "author": "kuotunyu",
-  "updated": "2026-11-26",
+  "updated": "2026-11-29",
   "ui": {
     "bridge": "有 AI 或軟體背景的話",
     "terms": "本章關鍵字（{n} 個）",
