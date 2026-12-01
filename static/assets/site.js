@@ -38,24 +38,25 @@ setHdr(); addEventListener('resize', setHdr);
 // The copy is a modal dialog: focus moves to its 關閉 button, stays there while it is open, and goes back where it came from.
 const ZOOMABLE = 'article .dg, .ref .dg, .quiz .dg, .gloss .dg';
 let zoomFrom = null;
-const unzoom = () => { const z = $('.zoom'); if (!z) return; z.remove(); if (zoomFrom && zoomFrom.isConnected) zoomFrom.focus({preventScroll: true}); zoomFrom = null; };
+const zoomBg = on => { $$('body > :not(.zoom)').forEach(x => { x.inert = on; }); document.documentElement.style.overflow = on ? 'hidden' : ''; };
+const unzoom = () => { const z = $('.zoom'); if (!z) return; z.remove(); zoomBg(false); if (zoomFrom && zoomFrom.isConnected) zoomFrom.focus({preventScroll: true}); zoomFrom = null; };
 const zoom = (f, from) => {
   unzoom();
   const z = document.createElement('div'); z.className = 'zoom';
-  z.setAttribute('role', 'dialog'); z.setAttribute('aria-modal', 'true'); z.setAttribute('aria-label', '放大的圖');
+  z.setAttribute('role', 'dialog'); z.setAttribute('aria-modal', 'true'); z.setAttribute('aria-label', '放大的圖：' + ($('figcaption', f)?.textContent.trim() || $('svg[aria-label]', f)?.getAttribute('aria-label') || '').slice(0, 40));
   z.innerHTML = '<figure class="' + esc(f.className) + '" data-cur="' + esc(f.dataset.cur || '') + '">' + f.innerHTML + '</figure><button type="button" class="btn zx">關閉</button>';
   const c = z.firstChild, step = f.matches('.stepfig');
   c.classList.remove('anim', 'run'); $$((step ? '' : '.stepctl, ') + '.lp-tog, .tblhint, .zbtn', c).forEach(x => x.remove()); $$('[aria-live]', c).forEach(x => { if (!(step && x.matches('.stepcap'))) x.removeAttribute('aria-live'); });
   $$('[tabindex]', c).forEach(x => x.removeAttribute('tabindex'));
-  z.onclick = unzoom;
+  z.onclick = e => { if (e.target === z || e.target.closest('.zx')) unzoom(); };
   // A step figure keeps its previous/next in the copy: they step the figure on the page, and the copy follows it.
   if (step) {
     const own = $$('.stepctl button', f), mine = $$('.stepctl button', c);
     const follow = () => { c.dataset.cur = f.dataset.cur; $$('.stepcap li', c).forEach((li, i) => li.classList.toggle('on', i === f.dataset.cur - 1)); $('.stepn', c).textContent = $('.stepn', f).textContent; mine.forEach((b, i) => { b.disabled = own[i].disabled; }); };
-    mine.forEach((b, i) => b.onclick = e => { e.stopPropagation(); own[i].click(); follow(); if (b.disabled) mine[1 - i].focus(); });
+    mine.forEach((b, i) => b.onclick = e => { e.stopPropagation(); const had = document.activeElement === b; own[i].click(); follow(); if (had && b.disabled) mine[1 - i].focus(); });
     $('.stepctl', c).onclick = e => e.stopPropagation();
   }
-  document.body.appendChild(z);
+  document.body.appendChild(z); zoomBg(true);
   zoomFrom = from || (document.activeElement !== document.body ? document.activeElement : null); $('.zx', z).focus();
 };
 document.addEventListener('click', e => {
@@ -73,6 +74,8 @@ addEventListener('keydown', e => {
   else if (e.key === 'Tab') { e.preventDefault(); bs[(k + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus(); }
   else if (sc.length && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); const b = sc[e.key === 'ArrowRight' ? 1 : 0]; if (!b.disabled) b.click(); }
 });
+// Leaving the page, moving through its history or printing closes the copy, so the page behind is never left locked.
+['popstate', 'hashchange', 'pagehide', 'beforeprint'].forEach(ev => addEventListener(ev, unzoom));
 // Every zoomable figure (loops excepted: they never zoom) gets a 放大 button for keyboards; the practice page calls this again for each explanation.
 const addZoom = root => $$('.dg:not(.loop)', root).forEach(f => {
   if (!f.matches(ZOOMABLE) || $(':scope>.zbtn', f)) return;
@@ -88,7 +91,7 @@ const syncWide = root => $$('details[data-wide]', root).forEach(d => { d.open = 
 syncWide(); wideMq.addEventListener && wideMq.addEventListener('change', () => syncWide());
 const openFor = hash => {
   let t = null; try { t = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1))); } catch(e){}
-  const d = t && (t.closest('details[data-wide]') || $(':scope>details[data-wide]', t));
+  const d = t && (t.closest('details[data-wide],details[data-keep]') || $(':scope>details[data-wide],:scope>details[data-keep]', t));
   if (d && !d.open) { d.open = true; return t; }
 };
 document.addEventListener('click', e => {
@@ -98,12 +101,22 @@ document.addEventListener('click', e => {
 addEventListener('hashchange', () => openFor(location.hash));
 { const t = openFor(location.hash); if (t) requestAnimationFrame(() => t.scrollIntoView()); }
 
+// ----- details[data-keep] (the published-paper tables): open or closed is remembered for this tab only, so coming back from a section keeps the table open -----
+$$('details[data-keep]').forEach(d => {
+  const k = 'keep:' + location.pathname + '#' + d.id;
+  try { if (sessionStorage.getItem(k) === '1') d.open = true; } catch(e){}
+  d.addEventListener('toggle', () => { try { sessionStorage.setItem(k, d.open ? '1' : '0'); } catch(e){} });
+});
+
 // ----- print: collapsed extras would vanish from paper, so open them for printing and close them again afterwards -----
 addEventListener('beforeprint', () => $$('details.more,details[data-wide],details.pr,details.fl').forEach(d => { if (!d.open) { d.open = true; d.dataset.po = '1'; } }));
 addEventListener('afterprint', () => $$('details[data-po]').forEach(d => { d.open = false; d.removeAttribute('data-po'); }));
 
 // ----- videos: the poster image is fetched only when the reader opens the video -----
-$$('details.vid').forEach(d => d.addEventListener('toggle', () => { const v = $('video[data-poster]', d); if (d.open && v && !v.getAttribute('poster')) v.poster = v.dataset.poster; }));
+$$('details.vid').forEach(d => {
+  const sync = () => { const v = $('video', d); if (!v) return; if (d.open && v.dataset.poster && !v.getAttribute('poster')) v.poster = v.dataset.poster; if (!d.open && !v.paused) v.pause(); };
+  sync(); d.addEventListener('toggle', sync);
+});
 
 // ----- labs: a lab script that never arrived leaves its placeholder; say so instead of 「載入中」 -----
 addEventListener('load', () => $$('.lab .lab-wait').forEach(p => { p.textContent = '實驗沒有載入，請重新整理頁面。'; }));
@@ -140,10 +153,12 @@ $$('.stepfig').forEach(f => {
   const go = k => {
     k = Math.max(1, Math.min(n, k)); f.dataset.cur = k;
     lis.forEach((li, i) => li.classList.toggle('on', i === k - 1));
+    const fp = document.activeElement === prev, fn = document.activeElement === next;
     num.textContent = k + ' / ' + n; prev.disabled = k === 1; next.disabled = k === n;
+    if (fp && prev.disabled) next.focus(); if (fn && next.disabled) prev.focus();
   };
   prev.onclick = () => go(+f.dataset.cur - 1); next.onclick = () => go(+f.dataset.cur + 1);
-  f.addEventListener('keydown', e => { if (e.key === 'ArrowRight') next.click(); if (e.key === 'ArrowLeft') prev.click(); });
+  f.addEventListener('keydown', e => { if (e.target.closest('[tabindex="0"]')) return; const b = e.key === 'ArrowRight' ? next : e.key === 'ArrowLeft' ? prev : null; if (b && !b.disabled) { e.preventDefault(); b.click(); } });
   // Without JS (and in print) the figure shows its most telling step; with JS it starts from the beginning.
   f.classList.add('js'); ctl.hidden = false; go(1);
 });
@@ -546,8 +561,8 @@ if (qa && window.AIOT_QUESTIONS) (function(){
     const n = k.length === 1 ? ('1234'.indexOf(k) + 1 || 'abcd'.indexOf(k.toLowerCase()) + 1) - 1 : -1;
     const hit = b => { if (b && !b.disabled) { e.preventDefault(); b.click(); } };
     if (n >= 0) hit($$('.opt', qa)[n]);
-    else if (k === 'ArrowRight' || (k === 'Enter' && !t.closest('button,a,summary'))) hit($('#qNext', qa));
-    else if (k === 'ArrowLeft') hit($('#qPrev', qa));
+    else if ((k === 'ArrowRight' && !t.closest('[tabindex="0"]')) || (k === 'Enter' && !t.closest('button,a,summary'))) hit($('#qNext', qa));
+    else if (k === 'ArrowLeft' && !t.closest('[tabindex="0"]')) hit($('#qPrev', qa));
     else if ((k === 'g' || k === 'G') && run.mode === 'exam') { const g = $('.grid button.cur', qa) || $('.grid button', qa); if (g) { e.preventDefault(); g.focus(); } }
   });
   fillChapters();
@@ -592,10 +607,16 @@ if (qa && window.AIOT_QUESTIONS) (function(){
 // ----- wide tables and figures: say so when one is wider than the screen -----
 // Lab pictures are drawn by the lab scripts, so each new one is fitted as it appears: at most 1.15 of its viewBox width (its text never outgrows the body text),
 // and on a phone, when it has text, at least 0.74 of it (--minw in site.css; a 440-wide lab picture then fits a 360px phone), scrolling sideways inside .lab-viz rather than shrinking the text.
-const fitLab = svg => { if (svg.dataset.fit) return; const w = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width; if (!w) return;
-  svg.dataset.fit = '1'; svg.style.maxWidth = Math.round(w * 1.15) + 'px'; if (svg.querySelector('text')) svg.style.setProperty('--minw', Math.round(w * .74) + 'px'); };
+const fitLab = svg => {
+  const w = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width; if (!w) return;
+  if (!svg.dataset.fit) { svg.dataset.fit = svg.querySelector('text') ? 't' : '1'; svg.style.maxWidth = Math.round(w * 1.15) + 'px'; }
+  if (svg.dataset.fit !== 't') return;
+  // A picture only a little wider than the room (24px at most) is shrunk to fit; a wider one keeps 0.74 and scrolls sideways.
+  const box = svg.closest('.lab-viz'), room = box ? box.clientWidth : 0, m = Math.round(w * .74);
+  if (!room || m > room + 24) svg.style.setProperty('--minw', m + 'px'); else svg.style.removeProperty('--minw');
+};
 (function(){
-  const check = () => $$('.tblwrap, article .dgs, .ref .dgs, .lab-viz').forEach(w => {
+  const check = () => { $$('.lab-viz svg').forEach(fitLab); $$('.tblwrap, article .dgs, .ref .dgs, .lab-viz').forEach(w => {
     if (w.classList.contains('tblwrap')) { if (w.scrollWidth > w.clientWidth + 1) w.tabIndex = 0; else w.removeAttribute('tabindex'); }
     let h = w.previousElementSibling; if (h && !h.classList.contains('tblhint')) h = null;
     const over = w.scrollWidth > w.clientWidth + 1;
@@ -606,10 +627,10 @@ const fitLab = svg => { if (svg.dataset.fit) return; const w = svg.viewBox && sv
       if (over) { w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', '圖，可左右捲動'); }
       else if (w.hasAttribute('tabindex')) { w.removeAttribute('tabindex'); w.removeAttribute('role'); w.removeAttribute('aria-label'); }
     }
-  });
+  }); };
   let queued = false;
   const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; check(); }); };
-  $$('.lab-viz svg').forEach(fitLab); check(); addEventListener('resize', later);
+  check(); addEventListener('resize', later); document.addEventListener('toggle', later, true);
   // Watch for lab pictures and tables drawn (or whole labs redrawn) after load: fit them before they are painted, then update the hints.
   if ('MutationObserver' in window) new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches('svg, .lab-viz, .tblwrap') || n.querySelector('.lab-viz, .tblwrap'))))) { $$('.lab-viz svg').forEach(fitLab); later(); } })
     .observe(document.querySelector('main') || document.body, {childList:true, subtree:true});
@@ -669,7 +690,7 @@ if (reader) (function(){
     s.el.classList.add('reading-on');
     const r = s.el.getBoundingClientRect(), top = cssPx('--hdr') + cssPx('--toch') + 12, bottom = innerHeight - reader.offsetHeight - 20;
     if (r.top < top || r.bottom > bottom) s.el.scrollIntoView({block:'center'});
-    now.classList.remove('err'); pos.textContent = '朗讀中 ' + (idx + 1) + ' / ' + segs.length; txt.textContent = s.text;
+    now.classList.remove('err'); now.removeAttribute('role'); pos.textContent = '朗讀中 ' + (idx + 1) + ' / ' + segs.length; txt.textContent = s.text;
   }
   function say(){
     clearTimeout(watchdog);
@@ -685,7 +706,7 @@ if (reader) (function(){
     watchdog = setTimeout(() => { if (token === gen && playing) fail('語音沒有啟動，請換一個聲音，或' + FIX + '。'); }, 10000);
     synth.speak(u);
   }
-  function fail(m){ playing = false; gen++; if (ok) synth.cancel(); play.textContent = '▶'; pos.textContent = '無法朗讀'; txt.textContent = m; now.classList.add('err'); }
+  function fail(m){ playing = false; gen++; if (ok) synth.cancel(); play.textContent = '▶'; pos.textContent = '無法朗讀'; txt.textContent = m; now.classList.add('err'); now.setAttribute('role', 'alert'); }
   function go(i){ if (!segs.length) return; idx = Math.max(0, Math.min(segs.length - 1, i)); chunk = 0; gen++; synth.cancel(); playing = true; play.textContent = '⏸'; say(); }
   // The player covers the bottom of the screen: keep page end and Tab-focused elements clear of it, at whatever height it has now.
   function pad(){
@@ -703,7 +724,7 @@ if (reader) (function(){
   function stop(){
     gen++; clearTimeout(watchdog); playing = false; if (ok) synth.cancel();
     $$('.reading-on').forEach(x => x.classList.remove('reading-on')); $$('[data-seg]').forEach(x => x.removeAttribute('data-seg'));
-    segs = []; document.body.classList.remove('reading'); now.classList.remove('err'); pad(); setHdr();
+    segs = []; document.body.classList.remove('reading'); now.classList.remove('err'); now.removeAttribute('role'); pad(); setHdr();
     $$('[data-read-all]').forEach(b => { b.textContent = '朗讀整章'; b.setAttribute('aria-pressed', 'false'); });
   }
   // "Microsoft HsiaoChen Online (Natural) - Chinese (Taiwan)" -> "HsiaoChen"; voices outside Taiwan keep a short language tag.
@@ -743,7 +764,7 @@ if (reader) (function(){
 // On narrow screens the first lab result box is pinned with a height cap and may scroll; keyboard users must be able to reach it.
 // Labs draw their result boxes after this script runs, so look them up again on load and when the screen width changes.
 (function(){
-  const mq = matchMedia('(max-width:900px)');
+  const mq = matchMedia('(min-width:601px) and (max-width:900px)');
   // Only a box that is actually pinned (and so may scroll) gets a tab stop; a lab that redraws its box is looked up again.
   const set = () => [...document.querySelectorAll('.lab')].filter(l => l.querySelector('.lab-slider')).map(l => l.querySelector('.lab-say')).filter(Boolean)
     .forEach(b => { if (mq.matches && getComputedStyle(b).position === 'sticky') { if (b.tabIndex !== 0) { b.tabIndex = 0; b.setAttribute('aria-label', '實驗結果'); } } else if (b.hasAttribute('tabindex')) { b.removeAttribute('tabindex'); b.removeAttribute('aria-label'); } });

@@ -31,7 +31,7 @@ def clean(html, where):
 def video(key, title=True):
     v = SITE['videos'][key]
     name = f'：{e(v["title"])}' if title else ''
-    out = f'<details class="vid"><summary>看動畫{name}（{v["seconds"]} 秒）</summary><video controls preload="none" playsinline src="media/{key}.mp4" data-poster="media/{key}-poster.jpg"></video>'
+    out = f'<details class="vid"><summary>看動畫{name}（{v["seconds"]} 秒）</summary><video controls preload="none" playsinline aria-label="{e(v["title"])}" src="media/{key}.mp4" data-poster="media/{key}-poster.jpg"></video>'
     if v.get('transcript'):
         out += f'<p class="small muted noread">{e(v["transcript"])}</p>'
     return out + '</details>'
@@ -170,7 +170,7 @@ NAV = [('index.html#chapters', '章節'), ('practice.html', '練習'), ('glossar
 LOGO = '<svg viewBox="0 0 26 26" aria-hidden="true"><path class="tr" d="M3 20h7l6-14h7"/><circle class="nd" cx="3.5" cy="20" r="3"/><circle class="nd" cx="22.5" cy="6" r="3"/></svg>'
 READER = '''<div id="reader" role="region" aria-label="朗讀播放器"><div class="in">
 <div class="ctl"><button type="button" id="rdPrev" aria-label="上一段" title="上一段">⏮</button><button type="button" id="rdPlay" class="main" aria-label="暫停或繼續" title="暫停或繼續">⏸</button><button type="button" id="rdNext" aria-label="下一段" title="下一段">⏭</button><button type="button" id="rdStop" aria-label="停止朗讀" title="停止朗讀">⏹</button></div>
-<div class="now" aria-live="polite"><b id="rdPos"></b><span id="rdText"></span></div>
+<div class="now"><b id="rdPos"></b><span id="rdText"></span></div>
 <label>語速 <select id="rdRate"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.4">1.4×</option><option value="1.7">1.7×</option></select></label>
 <label>聲音 <select id="rdVoice"></select></label>
 </div></div>'''
@@ -311,7 +311,7 @@ def chapter(cid):
     toc = ''.join(f'<a href="#{e(s["id"])}">{e(s["h"])}</a>' for s in c['sections'])
     # The contents column on wide screens shows only the topic before a full-width colon; the full heading is its title.
     toc_short = ''.join(f'<a href="#{e(s["id"])}" title="{e(s["h"])}">{e(s["h"].split("：")[0])}</a>' if '：' in s['h'] else f'<a href="#{e(s["id"])}">{e(s["h"])}</a>' for s in c['sections'])
-    tail = '<a href="#keypoints">重點整理</a><a href="#examples">例題</a><a href="#check">自我檢查</a><a href="#terms">本章關鍵字</a>' + ('<a href="#sources">來源</a>' if c.get('sources') else '')
+    tail = '<a href="#keypoints">重點整理</a><a href="#examples">例題</a><a href="#check">自我檢查</a><a href="#terms">本章關鍵字</a>' + ('<a href="#sources">來源</a>' if c.get('sources') else '') + f'<a href="practice.html#{cid}">練習本章（{QCOUNT.get(cid, 0)} 題）</a>'
     official = '' if c['official'] == c['title'] else f'<span class="noread">官方：{e(c["official"])}</span>'
     keys = ''.join(f'<li>{clean(x, w)}</li>' for x in c['keypoints'])
     pits = ''.join(f'<li>{clean(x, w)}</li>' for x in c['pitfalls'])
@@ -816,11 +816,46 @@ def exam():
                 scope += f'<tr>{head}<td><a href="{cid}.html"><span class="tag {c["subject"]}">{e(c["code"])}</span> {e(c["official"])}</a>{alias}</td></tr>'
     links = ''.join(f'<li><a href="{u}" rel="noopener" target="_blank">{e(t)}</a></li>' for t, u in x['links'])
     tips = ''.join(f'<li>{e(t)}</li>' for t in x['tips'])
+    # Published-paper map: question number -> our wording of the concept -> the section that teaches it. No question text, options or answers.
+    pmap = ''
+    mp = CONTENT / 'exam-map.json'
+    if mp.exists():
+        m = json.loads(mp.read_text(encoding='utf-8'))
+        for p in m['papers']:
+            trs = ''
+            for it in p['items']:
+                n, concept, refs = it[:3]
+                cells = []
+                order = list(CH)
+
+                def ref_key(r):
+                    cid, _, sid = r.partition('#')
+                    secs = [s['id'] for s in CH[cid]['sections']] if cid in CH else []
+                    return (order.index(cid), secs.index(sid)) if sid in secs else (999, 0)
+                refs = sorted(refs, key=ref_key)
+                for r in refs:
+                    cid, _, sid = r.partition('#')
+                    sec = next((s for s in CH[cid]['sections'] if s['id'] == sid), None) if cid in CH else None
+                    if not sec:
+                        problems.append(f'exam-map: {p["id"]} #{n} points at {r}, which does not exist')
+                        continue
+                    # A link into the other subject says so, because 1-2 and 1.2 are easy to mix up.
+                    other = SUBJ[CH[cid]['subject']]['short'] + ' ' if CH[cid]['subject'] != p['id'] else ''
+                    cells.append(f'<a href="{cid}.html#{sid}"><span class="tag {CH[cid]["subject"]}">{e(other + CH[cid]["code"])}</span> {e(sec["h"])}</a>')
+                flag = ' <span class="pill" title="官方用語或答案依據和通行說法不同，該節有說明">說法不同</span>' if len(it) > 3 and it[3] == '說法' else ''
+                trs += f'<tr><th scope="row">{n}</th><td>{e(concept)}{flag}</td><td>{"<br>".join(cells)}</td></tr>'
+            # Closed by default on every width; data-keep remembers it for this tab, so going back from a section lands on the open table.
+            pmap += (f'<details class="more" id="papers-{p["id"]}" data-keep><summary>{e(p["name"])}（{len(p["items"])} 題）</summary>'
+                     f'<div class="tblwrap facts pmap" tabindex="0" role="region" aria-label="表格，可左右捲動"><table><thead><tr><th>題</th><th>觀念</th><th>本站小節</th></tr></thead><tbody>{trs}</tbody></table></div></details>')
+        intro = e(m['intro']).replace('官方學習資源', f'<a href="{x["links"][1][1]}" rel="noopener" target="_blank">官方學習資源</a>', 1)
+        pmap = f'<h2 id="papers">{e(m["title"])}</h2><p>{intro}</p><p class="small muted">{e(m["note"])}</p>{pmap}'
     main = f'''<main id="main" class="wrap page read"><h1>考試資訊</h1>{f'<p class="intro">{e(x["intro"])}</p>' if x["intro"] else ""}
+<p class="small jump">本頁：<a href="#scope">考試範圍</a>・{'<a href="#papers">公告試題對照</a>・' if pmap else ''}<a href="#tips">作答提醒</a>・<a href="#official">官方資源</a></p>
 <div class="tblwrap facts" tabindex="0" role="region" aria-label="表格，可左右捲動"><table><tbody>{rows}</tbody></table></div><p class="small muted">{e(x["checked"])}</p>
 <h2 id="scope">考試範圍與本站章節</h2><div class="tblwrap facts" tabindex="0" role="region" aria-label="表格，可左右捲動"><table><thead><tr><th>科目</th><th>評鑑主題</th><th>評鑑內容</th></tr></thead><tbody>{scope}</tbody></table></div>
-<h2>作答提醒</h2><ul>{tips}</ul>
-<h2>官方資源</h2><ul>{links}</ul></main>'''
+{pmap}
+<h2 id="tips">作答提醒</h2><ul>{tips}</ul>
+<h2 id="official">官方資源</h2><ul>{links}</ul></main>'''
     page('exam.html', '考試資訊', main, 'iPAS AIoT 應用工程師初級兩個學科的考試形式、及格標準與範圍對照。')
 
 

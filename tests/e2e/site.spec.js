@@ -234,14 +234,14 @@ test('step figure: starts at step 1 and walks forward and back', async ({page}) 
   await page.goto('/s1-23.html');
   const f = page.locator('#network-layers .stepfig');
   await expect(f).toHaveAttribute('data-cur', '1');
-  await expect(f.locator('.stepn')).toHaveText('1 / 7');
+  await expect(f.locator('.stepn')).toHaveText('1 / 5');
   await f.locator('[data-d="1"]').click();
   await f.locator('[data-d="1"]').click();
   await expect(f).toHaveAttribute('data-cur', '3');
   await expect(f.locator('.stepcap li:visible')).toHaveCount(1);
-  await expect(f.locator('.stepcap li:visible')).toContainText('TCP');
+  await expect(f.locator('.stepcap li:visible')).toContainText('IP 標頭');
   await f.locator('[data-d="-1"]').click();
-  await expect(f.locator('.stepn')).toHaveText('2 / 7');
+  await expect(f.locator('.stepn')).toHaveText('2 / 5');
 });
 
 test('loop figure: a pause button shows the still picture; reduced motion hides the button', async ({page}) => {
@@ -614,7 +614,15 @@ test('practice: option notes follow their options through the shuffle; clue and 
 test('practice: every question has option notes, a clue only when it has one; a timed review shows the notes too', async ({page}) => {
   await page.goto('/practice.html');
   expect(await page.evaluate(() => window.AIOT_QUESTIONS.every(x => x.w && x.w.length === 4))).toBe(true);
-  const id = await page.evaluate(() => window.AIOT_QUESTIONS.find(x => !x.tip).id);
+  // Every question has a clue now, so one question loses its clue on the way in: a missing clue must still show no empty clue line.
+  let id = await page.evaluate(() => window.AIOT_QUESTIONS.find(x => !x.tip)?.id);
+  if (!id) {
+    id = await page.evaluate(() => window.AIOT_QUESTIONS[0].id);
+    await page.addInitScript(i => {
+      let v;
+      Object.defineProperty(window, 'AIOT_QUESTIONS', {configurable: true, get: () => v, set: x => { v = x; const q = x.find(y => y.id === i); if (q) delete q.tip; }});
+    }, id);
+  }
   await page.goto('/practice.html?q=' + id);
   await page.locator('.opt').first().click();
   await expect(page.locator('.why')).toBeVisible();
@@ -653,7 +661,10 @@ test('practice: a question figure shows in the explanation, zooms, and shows in 
   expect(w).toBeGreaterThan(260);
   await f.locator('svg').click();
   await expect(page.locator('.zoom figure.qfig svg')).toBeVisible();
-  await page.locator('.zoom').click();
+  // A click on the picture keeps it open; the dark backdrop around it closes it.
+  await page.locator('.zoom figure.qfig svg').click();
+  await expect(page.locator('.zoom')).toHaveCount(1);
+  await page.locator('.zoom').click({position: {x: 4, y: 4}});
   await expect(page.locator('.zoom')).toHaveCount(0);
   await page.goto('/practice.html#s1-31');
   await page.reload();
