@@ -109,6 +109,8 @@ sub,sup{font-size:max(.75em,16px);line-height:0}
 .scene svg{display:block;width:100%;height:auto;font-family:var(--sans)}
 .scene .tr{fill:none;stroke:var(--s2);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
 .scene .tr.dash{stroke-dasharray:1 8}
+/* The whole route is there from the start, faintly; the reading then runs along it. */
+.scene .tg{fill:none;stroke:var(--line);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
 .scene :is(.hott,.hotf){fill:var(--s2)}
 .scene .hot{fill:none;stroke:var(--s2);stroke-width:3.5;stroke-linecap:round}
 .scene .pk{fill:var(--s2-soft);stroke:var(--s2);stroke-width:1.5}
@@ -191,16 +193,19 @@ article{min-width:0}
 .chead{background:var(--band);color:var(--band-ink);padding:16px 24px 20px;--muted:var(--band-muted);--accent:var(--band-accent);--accent-ink:var(--band);--accent-soft:rgba(255,255,255,.16)}
 .chead h1{margin-top:0}
 .chead .tag{color:var(--band-ink);font-size:26px;line-height:1}
-.loc{list-style:none;display:flex;flex-wrap:wrap;gap:0;margin:0 0 8px;padding:0;font-size:16px}
-.loc li{position:relative;padding:12px 16px 0 0;margin:0}
-.loc li::before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:rgba(255,255,255,.35)}
-.loc li::after{content:"";position:absolute;left:0;top:-2px;width:10px;height:10px;border-radius:50%;background:var(--band);border:2px solid rgba(255,255,255,.6)}
-.loc li:last-child::before{display:none}
+/* Six stops spread over the whole band, each dot above the middle of its name. The items touch, so the line runs from first dot to last. */
+.loc{list-style:none;display:flex;gap:0;margin:0 0 var(--sp4);padding:0;font-size:16px}
+.loc li{position:relative;flex:1 1 0;padding:18px 0 0;margin:0;text-align:center;white-space:nowrap}
+.loc li::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:rgba(255,255,255,.35)}
+.loc li:first-child::before{left:50%}
+.loc li::after{content:"";position:absolute;left:50%;top:3px;width:10px;height:10px;margin-left:-5px;box-sizing:border-box;border-radius:50%;background:var(--band);border:2px solid rgba(255,255,255,.6)}
+.loc li:last-child::before{right:50%}
 .loc a{color:var(--band-muted);text-decoration:none}
 .loc li.on a{color:var(--band-ink);font-weight:700}
 .loc li.on::after{background:var(--band-hot);border-color:var(--band-hot)}
+.loc:not(.all) li.on::after{width:16px;height:16px;top:0;margin-left:-8px}
 /* A chapter about the whole path: every stop lit and the line between them too. */
-.loc.all li::before{height:3px;background:var(--band-hot)}
+.loc.all li::before{height:2px;background:var(--band-hot)}
 .case{border-left:4px solid var(--subj);background:var(--subj-soft);padding:var(--sp3) var(--sp5);margin:var(--sp4) 0}
 .case p{margin:4px 0 0}
 .case>b{display:block;text-wrap:balance}
@@ -833,7 +838,7 @@ body.reading #reader{display:block}
 :is(.dg,.lab)+:is(.dg,.lab){margin-top:var(--sp5)}
 @media (min-width:901px){.tblwrap:not(.facts) tbody :is(th,td):first-child{min-width:calc(4em + 24px)}}
 /* Windows high contrast: states drawn only with fills or shadows get a system colour or an outline. */
-@media (forced-colors:active){.bar{border:1px solid ButtonText}.bar i{forced-color-adjust:none;background:Highlight}:is(.seg input:checked+span,.tasks .seg input:checked+span,[aria-pressed="true"],.grid button.ans){forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}[aria-pressed="true"] .k{color:inherit}.grid button.cur{outline:3px solid Highlight;outline-offset:-4px}.grid button.ans.cur{outline-color:HighlightText}}
+@media (forced-colors:active){:is(.dg,.lab-viz,.scene) svg{forced-color-adjust:none;background:var(--surface)}.bar{border:1px solid ButtonText}.bar i{forced-color-adjust:none;background:Highlight}:is(.seg input:checked+span,.tasks .seg input:checked+span,[aria-pressed="true"],.grid button.ans){forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}[aria-pressed="true"] .k{color:inherit}.grid button.cur{outline:3px solid Highlight;outline-offset:-4px}.grid button.ans.cur{outline-color:HighlightText}}
 @media (max-width:600px){
   body{font-size:18px}
   h2{font-size:24px}
@@ -846,7 +851,7 @@ body.reading #reader{display:block}
   .learn li{margin-block:var(--sp1)}
   .qtext{font-size:20px}
   .pager a{font-size:17px}
-  .loc li{padding-right:8px}
+  .loc{margin-inline:-6px}.loc li{flex:1 1 auto}
   .chead{padding:12px 16px 16px}
   .chead .meta{gap:var(--sp1) var(--sp3)}
   .chead .meta .btn{padding-inline:12px}

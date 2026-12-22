@@ -223,7 +223,7 @@
     "q": "公司想公開自家探頭板，只放上腳位圖與使用手冊。這樣算開源硬體嗎？",
     "a": "不算。別人無法據此修改和製造，要公開電路圖、PCB 佈局、Gerber、BOM 這類設計檔。"
    },
-   "body": "<p><b>開源硬體</b>（open source hardware，OSHW）是把做出一塊板子所需的設計資料公開，讓任何人都能研究、修改、製造與販售。這些<b>設計檔</b>包括電路圖、PCB 佈局（電路板上零件與走線的配置）、Gerber（交給板廠製造的檔案）與 BOM（Bill of Materials，物料清單）。</p><p>授權分兩類，差在要不要求別人的衍生設計也開放：要求的叫<b>互惠</b>（copyleft，散布改作時必須用相同授權），不要求的叫寬鬆授權。例如 Arduino 的板子參考設計採 CC BY-SA，IDE 與函式庫等軟體則多採 GPL 家族授權（軟體授權見下一章 2-2）。品牌名稱另受商標管理。檔案裡要附上作者與授權聲明。</p>",
+   "body": "<p><b>開源硬體</b>（open source hardware，OSHW）是把做出一塊板子所需的設計資料公開，讓任何人都能研究、修改、製造與販售。這些<b>設計檔</b>包括電路圖、PCB 佈局（電路板上零件與走線的配置）、Gerber（交給板廠製造的檔案）與 BOM（Bill of Materials，物料清單）。</p><p>授權分兩類，差在要不要求別人的衍生設計也開放：要求的叫<b>互惠</b>（copyleft，散布改作時必須用相同授權），不要求的叫寬鬆授權。例如 Arduino 的板子參考設計採 CC BY-SA。軟體授權見下一章 2-2。品牌名稱另受商標管理。檔案裡要附上作者與授權聲明。</p>",
    "table": {
     "head": [
      "授權",
@@ -441,10 +441,6 @@
   [
    "Arduino：商標與授權",
    "https://www.arduino.cc/en/trademark"
-  ],
-  [
-   "Arduino IDE 2.x：授權條款（AGPL-3.0）",
-   "https://github.com/arduino/arduino-ide/blob/main/LICENSE.txt"
   ]
  ]
 }

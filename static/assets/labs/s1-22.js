@@ -151,7 +151,7 @@
       {q: '收所有車輛和冷藏庫的溫度，但不含冷凍櫃與 office', want: ['coldchain/truck7/temp', 'coldchain/truck9/temp', 'coldchain/room1/temp'], a: 'coldchain/+/temp'},
       {q: '收冷鏈底下的全部資料', want: TOPICS.slice(0, 5), a: 'coldchain/#'},
     ];
-    el.innerHTML = '<h3>實驗：寫一條訂閱條件</h3><p class="small">輸入訂閱條件，看 Broker 會轉哪些 Topic 給你。<code>+</code> 代表一層，<code>#</code> 代表以下全部。</p><label class="lab-input" for="t-filter">訂閱條件<input id="t-filter" type="text" spellcheck="false" autocomplete="off" value="coldchain/truck7/temp"></label><p class="lab-err" role="alert" hidden></p><ul class="topics"></ul><div class="tasks"><b>挑戰</b>' + TASKS.map((t, i) => '<div class="task" data-t="' + i + '"><span class="mark" style="visibility:hidden" aria-hidden="true">✓</span><span>' + esc(t.q) + '</span><button type="button" class="linkbtn">看答案</button></div>').join('') + '</div>';
+    el.innerHTML = '<h3>實驗：寫一條訂閱條件</h3><p class="small">輸入訂閱條件，看 Broker 會轉哪些 Topic 給你。<code>+</code> 代表一層，<code>#</code> 代表以下全部。</p><label class="lab-input" for="t-filter">訂閱條件<input id="t-filter" type="text" spellcheck="false" autocomplete="off" value="coldchain/truck7/temp"></label><p class="lab-err" role="alert" hidden></p><ul class="topics"></ul><p class="sr" role="status"></p><div class="tasks"><b>挑戰</b>' + TASKS.map((t, i) => '<div class="task" data-t="' + i + '"><span class="mark" style="visibility:hidden" aria-hidden="true">✓</span><span>' + esc(t.q) + '</span><button type="button" class="linkbtn">看答案</button></div>').join('') + '</div>';
     const input = el.querySelector('input'), err = el.querySelector('.lab-err'), list = el.querySelector('.topics');
     function draw() {
       const f = input.value.trim(), bad = checkFilter(f);
@@ -162,6 +162,10 @@
         const done = got.length === TASKS[i].want.length && TASKS[i].want.every(t => got.includes(t));
         d.classList.toggle('done', done); d.querySelector('.mark').style.visibility = done ? '' : 'hidden';
       });
+      // Say the result for screen readers, and only when it changes.
+      const ok = $$('.task', el).findIndex(d => d.classList.contains('done')), s = el.querySelector('.sr');
+      const msg = bad ? '' : '收到 ' + list.querySelectorAll('.hit').length + ' 個 Topic' + (ok < 0 ? '' : '，完成挑戰：' + TASKS[ok].q);
+      if (s.textContent !== msg) s.textContent = msg;
     }
     input.oninput = draw;
     $$('.task button', el).forEach((b, i) => b.onclick = () => { input.value = TASKS[i].a; draw(); });

@@ -1233,3 +1233,37 @@ test('a term first met in a folded part still gets its popover in the visible te
   await page.goto('/s1-24.html');
   expect(await page.locator('article .gl[data-k="mqtt"]').evaluateAll(bs => bs.some(b => !b.closest('details')))).toBe(true);
 });
+
+test('subscription lab: the result is also said to screen readers', async ({page}) => {
+  await page.goto('/s1-22.html');
+  await page.fill('#t-filter', 'coldchain/truck7/#');
+  const lab = page.locator('.lab', {has: page.locator('#t-filter')}).last();
+  await expect(lab.getByRole('status')).toHaveText('收到 2 個 Topic，完成挑戰：只收 7 號車的所有資料');
+});
+
+// High contrast forces the page colours but not the ones inside a drawing: each drawing keeps its own background.
+test('high contrast: drawings keep a background that suits their text', async ({page}) => {
+  await page.emulateMedia({forcedColors: 'active', colorScheme: 'dark'});
+  await page.goto('/practice.html');
+  await page.evaluate(() => localStorage.setItem('aiot-guide-theme', 'light'));
+  const bg = l => l.evaluate(s => getComputedStyle(s).backgroundColor);
+  for (const url of ['/index.html', '/s1-21.html']) {
+    await page.goto(url);
+    expect(await bg(page.locator(':is(.dg,.scene) svg:visible').first())).toBe('rgb(252, 253, 252)');
+  }
+  await page.goto('/practice.html?q=exam-s2-13-1');
+  await page.locator('.opt').first().click();
+  expect(await bg(page.locator('.qfig svg').first())).toBe('rgb(252, 253, 252)');
+});
+
+// The six stops above a chapter title: each dot sits over the middle of its name, on one row, down to the narrowest phone.
+test('chapter route: six stops on one row, never touching', async ({page}) => {
+  for (const width of [320, 390, 1366]) {
+    await page.setViewportSize({width, height: 800});
+    await page.goto('/s2-22.html');
+    const r = await page.locator('.loc a').evaluateAll(as => as.map(a => { const g = document.createRange(); g.selectNodeContents(a); const b = g.getBoundingClientRect(); return [b.left, b.right, b.top]; }));
+    expect(r.length).toBe(6);
+    for (let i = 1; i < 6; i++) { expect(r[i][0] - r[i - 1][1]).toBeGreaterThan(4); expect(Math.abs(r[i][2] - r[0][2])).toBeLessThan(2); }
+    expect(r[5][1]).toBeLessThanOrEqual(width);
+  }
+});
