@@ -76,8 +76,11 @@
   // ----- DOM -----
   const {esc, $$, radios, slider} = root.AIOTLab;
 
+  // 480 wide, or 360 on a phone, so the text is not shrunk below 12px there.
+  const phone = matchMedia('(max-width:600px)');
+
   function timeline(r, input) {
-    const X0 = 50, X1 = 390, XEND = 472;
+    const m = phone.matches, X0 = m ? 46 : 50, X1 = m ? 290 : 390, XEND = m ? 354 : 472;
     const xAt = min => X0 + (X1 - X0) * min / input.minutes;
     const yBase = 112, yTop = 62;
     const yAt = level => yBase - (yBase - yTop) * level / input.capacity;
@@ -109,12 +112,12 @@
       if (lx1 - lx0 >= 44) s += text((lx0 + lx1) / 2, 163, 'ts tc', '遺失');
     }
 
-    // Moment the buffer filled up
+    // Moment the buffer filled up. The line stays in the buffer drawing: in the bar below it would strike through 保留 or 遺失.
     if (r.fullAtMin !== null) {
-      const fx = xAt(r.fullAtMin), label = '第 ' + fmt(r.fullAtMin) + ' 分滿';
-      [[yTop, yBase], [142, 172]].forEach(([y1, y2]) => { s += '<line x1="' + fx.toFixed(1) + '" y1="' + y1 + '" x2="' + fx.toFixed(1) + '" y2="' + y2 + '" class="ln dash"/>'; });
-      const w = 96;
-      s += text(fx + 6 + w <= X1 ? fx + 6 : fx - w - 6, 104, 'ts ta', label);
+      const fx = xAt(r.fullAtMin), label = '第 ' + fmt(r.fullAtMin) + ' 分滿', w = label.length * 10; // rough width at 15px
+      s += '<line x1="' + fx.toFixed(1) + '" y1="' + yTop + '" x2="' + fx.toFixed(1) + '" y2="' + yBase + '" class="ln dash"/>';
+      // Right of the line while it fits (the replay slope leaves 10px past the end); left of it only later on, clear of the rising line.
+      s += text(fx + 6 + w <= X1 + 10 ? fx + 6 : fx - w - 6, 104, 'ts ta', label);
     }
 
     // Resent duplicates, placed at the time each record was measured
@@ -126,7 +129,7 @@
     s += text(X0 - 4, 242, 'ts', '0') + text(X1 - 36, 242, 'ts', input.minutes + ' 分');
 
     const label = '時間軸：斷線 ' + input.minutes + ' 分鐘，共產生 ' + r.total + ' 筆，保留 ' + r.kept + ' 筆，遺失 ' + r.lost + ' 筆，重送 ' + r.dups + ' 筆，資料庫 ' + r.dbRows + ' 筆';
-    return '<svg viewBox="0 0 480 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(label) + '">' + s + '</svg>';
+    return '<svg viewBox="0 0 ' + (m ? 360 : 480) + ' 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(label) + '">' + s + '</svg>';
   }
 
   function outageLab(el) {
@@ -136,8 +139,8 @@
       slider('o-minutes', '斷線長度', 5, 120, 5, input.minutes, ' 分鐘') +
       slider('o-rate', '每分鐘產生', 5, 60, 5, input.perMinute, ' 筆') +
       slider('o-capacity', '閘道暫存容量', 50, 2000, 50, input.capacity, ' 筆') +
-      '</div><div>' + radios('o-policy', '暫存滿時', ['丟最舊的', '丟最新的'], 0) + radios('o-dedupe', '平台用事件編號去重', ['沒有', '有'], 0) +
-      '</div></div><div class="lab-viz"></div><ul class="rank"></ul><p class="lab-say" aria-live="polite"></p><p class="small muted">簡化模型：補傳時假設每 10 筆有 1 筆的 ACK 遺失、再送一次；不計補傳速度與恢復後的新資料，容量只算筆數。</p>';
+      '</div><div><div class="lab-form">' + radios('o-policy', '暫存滿時', ['丟最舊的', '丟最新的'], 0) + radios('o-dedupe', '平台用事件編號去重', ['沒有', '有'], 0) +
+      '</div></div></div><div class="lab-viz"></div><ul class="rank"></ul><p class="lab-say" aria-live="polite"></p><p class="small muted">簡化模型：補傳時假設每 10 筆有 1 筆的 ACK 遺失、再送一次；不計補傳速度與恢復後的新資料，容量只算筆數。</p>';
     const viz = el.querySelector('.lab-viz'), rank = el.querySelector('.rank'), say = el.querySelector('.lab-say');
 
     function row(cls, st, value, why) {
@@ -148,7 +151,7 @@
       viz.innerHTML = timeline(r, input);
       rank.innerHTML =
         row('ok', '保留', r.kept + ' 筆', '第 ' + fmt(r.keptStartMin) + '–' + fmt(r.keptEndMin) + ' 分鐘量到的資料') +
-        row(r.lost ? 'maybe' : 'ok', '遺失', r.lost + ' 筆', r.lost ? '共產生 ' + r.total + ' 筆，放不下的補不回來' : '共產生 ' + r.total + ' 筆，全部放得下') +
+        row(r.lost ? 'bad' : 'ok', '遺失', r.lost + ' 筆', r.lost ? '共產生 ' + r.total + ' 筆，放不下的補不回來' : '共產生 ' + r.total + ' 筆，全部放得下') +
         row(input.dedupe ? 'ok' : 'maybe', '重送', r.dups + ' 筆', input.dedupe ? '依編號全部略過，資料庫沒有重複' : '全部重複存進資料庫') +
         row(r.excess ? 'maybe' : 'ok', '資料庫', r.dbRows + ' 筆', r.excess ? '比實際保留的多 ' + r.excess + ' 筆' : '每筆資料只有一列');
       say.textContent = lesson(r, input);
@@ -161,6 +164,7 @@
       if (i.name === 'o-policy') input.policy = POLICIES[+i.value]; else input.dedupe = i.value === '1';
       draw();
     });
+    phone.addEventListener && phone.addEventListener('change', draw);
     draw();
   }
 

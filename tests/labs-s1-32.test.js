@@ -1,6 +1,6 @@
 // Run: node aiot-guide/tests/labs-s1-32.test.js
 const assert = require('assert');
-const {WINDOW_MS, aliasInfo, adcInfo, quantize, signalAt, samples, aliasAt, describe, rankBus} = require('../static/assets/labs/s1-32.js');
+const {WINDOW_MS, aliasInfo, adcInfo, quantize, signalAt, samples, aliasAt, describe, BUSES, rankBus} = require('../static/assets/labs/s1-32.js');
 
 // Alias frequency, worked by hand: nearest multiple of fs, then the absolute difference.
 const fa = (f, fs) => aliasInfo(f, fs).fa;
@@ -68,8 +68,9 @@ for (const s of samples(730, 1000, 3, 3.3, WINDOW_MS)) {
 }
 
 // Wording carries the right numbers.
-assert(describe(900, 1000).includes('100 Hz') && describe(900, 1000).includes('|900−1×1000|') && describe(900, 1000).includes('1800'));
-assert(describe(1600, 1000).includes('|1600−2×1000|＝400'));
+// The answer comes first, the sum behind it in brackets.
+assert.strictEqual(describe(900, 1000), '混疊：真實訊號 900 Hz，資料看起來卻是 100 Hz（|900−1×1000|）。要避免需取樣率高於 1800 Hz。');
+assert(describe(1600, 1000).includes('看起來卻是 400 Hz（|1600−2×1000|）'));
 assert(describe(1000, 1000).includes('固定值'));
 assert(describe(500, 1000).includes('正好 2 倍'));
 assert(describe(300, 1000).startsWith('取樣足夠'));
@@ -120,5 +121,8 @@ assert.strictEqual(first({wires: 5, devices: 1, speed: 2, duplex: true}), 'spi')
 assert.strictEqual(first({wires: 2, devices: 1, dist: 1, duplex: true, clock: 2}), 'uart');
 assert.deepStrictEqual(fine({wires: 2, devices: 12, dist: 2}), ['rs485']);
 assert.deepStrictEqual(fine({wires: 2, devices: 1, dist: 1, duplex: true, clock: 2}), ['uart']);
+
+// 差動 is defined only after the lab, so no result line may use it.
+assert(BUSES.every(b => !b.note.includes('差動')));
 
 console.log('labs-s1-32: all assertions passed');

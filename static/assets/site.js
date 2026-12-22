@@ -83,15 +83,11 @@ const addZoom = root => $$('.dg:not(.loop)', root).forEach(f => {
 });
 addZoom(document);
 
-// ----- parts folded only on phones and tablets: details[data-wide] is open from 901px up and closed below -----
-// Set on load and again only when the width crosses 901px, so a reader's own opening and closing is kept in between.
-// A link or address pointing at one (or into one, or at a section that holds one) opens it first, so the jump lands on its content.
+// ----- folded sections (關鍵字, 來源): a link or address pointing at one, into one, or at a section that holds one opens it first, so the jump lands on its content -----
 const wideMq = matchMedia('(min-width:901px)');
-const syncWide = root => $$('details[data-wide]', root).forEach(d => { d.open = wideMq.matches; });
-syncWide(); wideMq.addEventListener && wideMq.addEventListener('change', () => syncWide());
 const openFor = hash => {
   let t = null; try { t = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1))); } catch(e){}
-  const d = t && (t.closest('details[data-wide],details[data-keep]') || $(':scope>details[data-wide],:scope>details[data-keep]', t));
+  const d = t && (t.closest('details[data-fold],details[data-keep]') || $(':scope>details[data-fold],:scope>details[data-keep]', t));
   if (d && !d.open) { d.open = true; return t; }
 };
 document.addEventListener('click', e => {
@@ -109,29 +105,25 @@ $$('details[data-keep]').forEach(d => {
 });
 
 // ----- print: collapsed extras would vanish from paper, so open them for printing and close them again afterwards -----
-addEventListener('beforeprint', () => $$('details.more,details[data-wide],details.pr,details.fl').forEach(d => { if (!d.open) { d.open = true; d.dataset.po = '1'; } }));
+addEventListener('beforeprint', () => $$('details.more,details.okq,details.pr,details.fl').forEach(d => { if (!d.open) { d.open = true; d.dataset.po = '1'; } }));
 addEventListener('afterprint', () => $$('details[data-po]').forEach(d => { d.open = false; d.removeAttribute('data-po'); }));
-
-// ----- videos: the poster image is fetched only when the reader opens the video -----
-$$('details.vid').forEach(d => {
-  const sync = () => { const v = $('video', d); if (!v) return; if (d.open && v.dataset.poster && !v.getAttribute('poster')) v.poster = v.dataset.poster; if (!d.open && !v.paused) v.pause(); };
-  sync(); d.addEventListener('toggle', sync);
-});
 
 // ----- labs: a lab script that never arrived leaves its placeholder; say so instead of 「載入中」 -----
 addEventListener('load', () => $$('.lab .lab-wait').forEach(p => { p.textContent = '實驗沒有載入，請重新整理頁面。'; }));
 
-// ----- loop figures: a short animation that only runs while on screen, and never when motion is reduced -----
+// ----- loop figures: an animation that plays three rounds while on screen, then rests on its still picture; never when motion is reduced -----
 // initLoops(root) wires the loops under root once; the practice page calls it again for the figures in each explanation it renders.
+const LOOP_ROUNDS = 3;
 const initLoops = (function(){
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => x.target.classList.toggle('run', x.isIntersecting))) : null;
+  // It starts once half of it (or half a screen of it) shows, so the first round is seen from its beginning.
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => x.target.classList.toggle('run', x.isIntersecting && (x.intersectionRatio >= .5 || x.intersectionRect.height >= innerHeight / 2))), {threshold: [0, .25, .5, .75]}) : null;
   const seen = new Set();
-  // Anyone can pause a loop (it then shows the still picture); with reduced motion there is nothing to pause, so the button hides.
+  // data-paused: stopped by the reader or by the third round. Either way the still picture shows, and the button plays it again from the start.
   const apply = f => {
     const b = $('.lp-tog', f), paused = !!f.dataset.paused;
     f.classList.toggle('anim', !reduce.matches && !paused); if (!io) f.classList.add('run');
-    if (b) { b.hidden = reduce.matches; b.textContent = paused ? '播放動畫' : '暫停動畫'; }
+    if (b) { b.hidden = reduce.matches; b.textContent = paused ? '重播動畫' : '暫停動畫'; }
   };
   reduce.addEventListener && reduce.addEventListener('change', () => seen.forEach(apply));
   return root => {
@@ -140,7 +132,10 @@ const initLoops = (function(){
     $$('.loop', root).forEach(f => {
       if (seen.has(f)) return; seen.add(f);
       if (io) io.observe(f);
-      const b = $('.lp-tog', f); if (b) b.onclick = () => { if (f.dataset.paused) delete f.dataset.paused; else f.dataset.paused = '1'; apply(f); };
+      let rounds = 0;
+      // The element marked data-main carries the whole round: each time it starts over, one round is done.
+      f.addEventListener('animationiteration', e => { if (e.target.hasAttribute('data-main') && ++rounds >= LOOP_ROUNDS) { f.dataset.paused = '1'; apply(f); } });
+      const b = $('.lp-tog', f); if (b) b.onclick = () => { rounds = 0; if (f.dataset.paused) delete f.dataset.paused; else f.dataset.paused = '1'; apply(f); };
       apply(f);
     });
   };
@@ -157,9 +152,14 @@ $$('.stepfig').forEach(f => {
     num.textContent = k + ' / ' + n; prev.disabled = k === 1; next.disabled = k === n;
     if (fp && prev.disabled) next.focus(); if (fn && next.disabled) prev.focus();
   };
-  prev.onclick = () => go(+f.dataset.cur - 1); next.onclick = () => go(+f.dataset.cur + 1);
+  // Moves are drawn only for the reader's own steps (.mv), not while the page sets the figure to its first one.
+  const step = d => { f.classList.add('mv'); go(+f.dataset.cur + d); };
+  prev.onclick = () => step(-1); next.onclick = () => step(1);
   f.addEventListener('keydown', e => { if (e.target.closest('[tabindex="0"]')) return; const b = e.key === 'ArrowRight' ? next : e.key === 'ArrowLeft' ? prev : null; if (b && !b.disabled) { e.preventDefault(); b.click(); } });
-  // Without JS (and in print) the figure shows its most telling step; with JS it starts from the beginning.
+  // Without JS and on paper the figure shows its most telling step (print also lists every step's sentence); on screen it starts from the beginning.
+  const rest = +f.dataset.cur || 1; let at = 1;
+  addEventListener('beforeprint', () => { at = +f.dataset.cur; go(rest); });
+  addEventListener('afterprint', () => go(at));
   f.classList.add('js'); ctl.hidden = false; go(1);
 });
 
@@ -405,7 +405,7 @@ const qa = $('#quizApp');
 if (qa && !window.AIOT_QUESTIONS) { const su = $('#quizSetup'); if (su) su.hidden = true; qa.innerHTML = '<p class="lab-err">題庫沒有載入，請重新整理頁面。</p>'; }
 if (qa && window.AIOT_QUESTIONS) (function(){
   const ALL = window.AIOT_QUESTIONS, CH = window.AIOT_CHAPTERS, CONF = window.AIOT_CONF || {};
-  const fS = $('#fSubject'), fC = $('#fChapter'), fN = $('#fCount'), fM = $('#fMode'), avail = $('#fAvail');
+  const fS = $('#fSubject'), fC = $('#fChapter'), fN = $('#fCount'), h1 = $('main>h1'), avail = $('#fAvail');
   let run = null, tick = null;
   const UI = window.AIOT_UI || {keyHint:'A–D 選答、← → 換題', keyHintExam:'', redo:'重做答錯的 {n} 題', again:'重新設定', rest:'做完沒作答的 {n} 題'};
   function pool(){ return ALL.filter(q => (!fS.value || q.subject === fS.value) && (!fC.value || q.lesson === fC.value)); }
@@ -414,27 +414,30 @@ if (qa && window.AIOT_QUESTIONS) (function(){
     fC.innerHTML = '<option value="">全部章節</option>' + CH.filter(c => !fS.value || c.subject === fS.value).map(c => '<option value="' + c.id + '">' + esc(c.code + ' ' + c.title) + '</option>').join('');
     if ([...fC.options].some(o => o.value === cur)) fC.value = cur;
   }
+  const mode = () => $('input[name="fMode"]:checked').value;
   function updAvail(){
-    const n = pool().length; avail.textContent = '共 ' + n + ' 題';
+    const n = pool().length; avail.textContent = '共 ' + n + ' 題' + (mode() === 'exam' ? '；限時每題 90 秒（本站估算）' : '');
     [...fN.options].forEach(o => { o.disabled = +o.value > 0 && +o.value >= n; });
     if (fN.selectedOptions[0] && fN.selectedOptions[0].disabled) fN.value = '0';
   }
   // Nothing about the reader's answers is kept between visits; earlier versions kept a wrong-answer list, so clear it.
   try { localStorage.removeItem('aiot-guide-wrong'); } catch(e){}
-  fS.onchange = () => { fillChapters(); updAvail(); }; fC.onchange = updAvail;
+  fS.onchange = () => { fillChapters(); updAvail(); }; fC.onchange = updAvail; $('.fmode').onchange = updAvail;
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const chName = id => { const c = CH.find(x => x.id === id); return c ? c.code + ' ' + c.title : ''; };
   // Point at the section that teaches the question when one is tagged; otherwise the chapter.
   const backLink = q => { const c = CH.find(x => x.id === q.lesson), h = q.sec && c && c.secs[q.sec];
     return h ? '<a href="' + q.lesson + '.html#' + q.sec + '">回到〈' + esc(h) + '〉</a>' : '<a href="' + q.lesson + '.html">讀〈' + esc(chName(q.lesson)) + '〉</a>'; };
 
-  $('#qStart').onclick = () => start(shuffle(pool()).slice(0, +fN.value || 9999), fM.value);
+  $('#qStart').onclick = () => start(shuffle(pool()).slice(0, +fN.value || 9999), mode());
+  // The setup form and the page title belong together: during a run and on the results the title is for screen readers only.
+  function setup(on){ $('#quizSetup').hidden = !on; h1.classList.toggle('sr', !on); }
   function start(qs, mode, redo){
     if (!qs.length) { avail.textContent = '這個範圍沒有題目。'; return; }
     clearInterval(tick); say('');
     // Options are shown in a fresh order each run; answers are still stored as the original index.
     run = {qs, mode, i:0, ans:{}, perm:Object.fromEntries(qs.map(q => [q.id, shuffle([0, 1, 2, 3])])), t0:Date.now(), limit: qs.length * 90000, redo:!!redo};
-    $('#quizSetup').hidden = true; render('moved');
+    setup(false); render('moved');
     if (mode === 'exam') countdown();
   }
   function countdown(){ tick = setInterval(() => { const t = $('#timer'); if (!t) return; const ms = run.t0 + run.limit - Date.now(); t.textContent = fmt(ms); if (ms <= 0) finish(true); }, 1000); }
@@ -442,23 +445,25 @@ if (qa && window.AIOT_QUESTIONS) (function(){
   // The chapter code in its subject colour, so 2.2 and 2-2 tell apart at a glance; a review card adds its number and the verdict.
   const qcap = (q, num, v) => { const c = CH.find(x => x.id === q.lesson) || {};
     return (num != null ? '<span>第 ' + (num + 1) + ' 題</span>' : '') + '<span><span class="tag ' + c.subject + '">' + esc(c.code) + '</span> ' + esc(c.title) + '</span>' + (v || ''); };
-  function qBlock(q, picked, reveal, head){
+  // brief (the review after learn mode): a wrong answer shows the reader's pick and the right one, the other two under a fold.
+  function qBlock(q, picked, reveal, head, brief){
     const perm = run.perm[q.id] || [0, 1, 2, 3], live = !(reveal && picked != null);
-    let h = (head === false ? '' : '<p class="qcap noread">' + qcap(q) + '</p>') + '<div class="qtext">' + esc(q.q) + '</div><div class="opts">';
+    let h = (head === false ? '' : '<p class="qcap noread">' + qcap(q) + '</p>') + '<div class="qtext">' + esc(q.q) + '</div><div class="opts">', rest = '';
     perm.forEach((k, pos) => {
       let c = ''; if (reveal && picked != null){ if (k === q.a) c = 'correct'; else if (k === picked) c = 'wrong'; } else if (picked === k) c = 'picked';
       // Once revealed, each option carries its own short note (w is in the original order, so it follows data-k through the shuffle).
       const note = reveal && picked != null && q.w ? '<span class="wn">' + esc(q.w[k]) + '</span>' : '';
-      h += '<button type="button" class="opt ' + c + (note ? ' hasw' : '') + '" data-k="' + k + '"' + (live ? ' aria-keyshortcuts="' + LET[pos] + ' ' + (pos + 1) + '"' + (reveal ? '' : ' aria-pressed="' + (picked === k) + '"') : ' disabled') + '><span class="k">' + LET[pos] + '</span><span class="ot">' + esc(q.o[k]) + '</span>' + (MK[c] || '') + note + '</button>';
+      const o = '<button type="button" class="opt ' + c + (note ? ' hasw' : '') + '" data-k="' + k + '"' + (live ? ' aria-keyshortcuts="' + LET[pos] + ' ' + (pos + 1) + '"' + (reveal ? '' : ' aria-pressed="' + (picked === k) + '"') : ' disabled') + '><span class="k">' + LET[pos] + '</span><span class="ot">' + esc(q.o[k]) + '</span>' + (MK[c] || '') + note + '</button>';
+      if (brief && k !== q.a && k !== picked) rest += o; else h += o;
     });
-    h += '</div>';
+    h += '</div>' + (rest ? '<details class="more others"><summary>看另外兩個選項</summary><div class="opts">' + rest + '</div></details>' : '');
     // A timed run reviews unanswered questions too (picked -1): say so, on a neutral background.
     // The box: the answer, the core idea, a clue for next time (when there is one), then where to read more.
     const conf = q.conf && CONF[q.conf] ? '<a href="glossary.html#conf-' + q.conf + '">易混淆：' + esc(CONF[q.conf]) + '</a>' : '';
     // A figure, when the question has one, sits right after the core idea it pictures (built and checked by build.py; a loop gets the usual pause button).
     const fig = q.fig ? '<figure class="dg qfig' + (q.loop ? ' loop' : '') + '"' + (q.loop ? '' : ' title="點圖放大"') + '>' + q.fig
       + (q.loop ? '<button type="button" class="btn ghost lp-tog noread noprint" hidden>暫停動畫</button>' : '') + (q.figcap ? '<figcaption>' + esc(q.figcap) + '</figcaption>' : '') + '</figure>' : '';
-    if (reveal && picked != null) h += '<div class="why' + (picked === -1 ? '' : picked === q.a ? ' ok' : ' bad') + '"><b>' + (picked === q.a ? '答對了' : (picked === -1 ? '未作答・' : '') + '正解是 ' + LET[perm.indexOf(q.a)]) + '</b><p>' + esc(q.e) + '</p>' + fig
+    if (reveal && picked != null) h += '<div class="why' + (picked === -1 ? '' : picked === q.a ? ' ok' : ' bad') + '"><b>' + (picked === q.a ? '答對了' : (picked === -1 ? '未作答，' : '答錯了，') + '正解是 ' + LET[perm.indexOf(q.a)]) + '</b><p>' + esc(q.e) + '</p>' + fig
       + (q.tip ? '<p class="clue"><b>解題線索</b>' + esc(q.tip) + '</p>' : '') + '<p class="small qlinks">' + backLink(q) + conf + '</p></div>';
     return h;
   }
@@ -472,21 +477,29 @@ if (qa && window.AIOT_QUESTIONS) (function(){
     // Learn mode: ending early is a quiet text button in the progress row, away from 上一題／下一題; on the last question 下一題 itself becomes 看結果.
     const end = !ex && run.i + 1 < run.qs.length ? '<button type="button" class="linkbtn" id="qEnd">提早看結果</button>' : '';
     // 朗讀 sits at the end of the progress row in both modes; the clock or the early finish goes between (a line of its own in the narrow right column).
-    const top = '<div class="qtop"><div class="qhead"><span>' + (run.redo ? '重做答錯・' : '') + '第 <b>' + (run.i + 1) + '</b> / ' + run.qs.length + ' 題</span><span class="qx">' + (ex ? '<span>剩餘 <b class="mono" id="timer">' + fmt(run.t0 + run.limit - Date.now()) + '</b></span>' : '') + end + '</span><button type="button" class="say" data-say-card>朗讀</button></div><div class="bar"><i style="width:' + (done / run.qs.length * 100) + '%"></i></div></div>';
+    // In the narrow right column the early finish comes after the bar, away from the count.
+    const wide = wideMq.matches;
+    const top = '<div class="qtop"><div class="qhead"><span>' + (run.redo ? '重做答錯・' : '') + '第 <b>' + (run.i + 1) + '</b> / ' + run.qs.length + ' 題</span><span class="qx">' + (ex ? '<span>剩餘 <b class="mono" id="timer">' + fmt(run.t0 + run.limit - Date.now()) + '</b></span>' : '') + (wide ? '' : end) + '</span><button type="button" class="say" data-say-card>朗讀</button></div><div class="bar"><i style="width:' + (done / run.qs.length * 100) + '%"></i></div>' + (wide ? end : '') + '</div>';
     const prev = '<button type="button" class="btn ghost" id="qPrev" aria-keyshortcuts="ArrowLeft"' + (run.i ? '' : ' disabled') + '>上一題</button>';
     const act = ex ? '<button type="button" class="btn ghost" id="qSubmit">' + (run.confirm ? '還有 ' + left + ' 題沒答，確定交卷' : '交卷') + '</button>' : '';
-    const next = '<button type="button" class="btn" id="qNext" aria-keyshortcuts="ArrowRight Enter">' + (run.i + 1 < run.qs.length ? '下一題' : '看結果') + '</button>';
+    // Learn mode: the solid button waits until there is an answer; until then the options are what to press.
+    // Two columns: 交卷 is far away on the right, so the pressed button itself says what is still open.
+    const next = '<button type="button" class="btn' + (!ex && picked == null ? ' ghost' : '') + '" id="qNext" aria-keyshortcuts="ArrowRight Enter">' + (run.i + 1 < run.qs.length ? '下一題' : wide && run.confirm ? '還有 ' + left + ' 題沒答，仍看結果' : '看結果') + '</button>';
     const grid = ex ? '<div class="grid noread">' + run.qs.map((x, k) => '<button type="button" data-j="' + k + '" class="' + (run.ans[x.id] != null ? 'ans ' : '') + (k === run.i ? 'cur' : '') + '" aria-label="第 ' + (k + 1) + ' 題' + (run.ans[x.id] != null ? '，已作答' : '') + '"' + (k === run.i ? ' aria-current="step"' : '') + '>' + (k + 1) + '</button>').join('') + '</div>' : '';
     // From 901px the question has the left column and a pinned right column holds progress, clock, number grid, the end button and the key hint;
     // below that one column as before, with previous / end / next in the bottom bar. The end button cannot move there by CSS alone, so the markup follows the width.
-    const h = wideMq.matches
+    const h = wide
       ? '<div class="quiz two' + (ex ? ' exam' : '') + '" data-read><div class="qmain">' + qBlock(q, picked, !ex) + '<div class="qnav noread">' + prev + next + '</div></div>'
         + '<div class="qside noread">' + top + grid + (act ? '<div class="qact">' + act + '</div>' : '') + '<p class="keyhint">' + esc(UI.keyHint + (ex ? UI.keyHintExam : '')) + '</p></div>'
       : '<div class="quiz' + (ex ? ' exam' : '') + '" data-read>' + top + qBlock(q, picked, !ex) + '<div class="qnav noread">' + prev + act + next + '</div>' + grid;
     qa.innerHTML = h + '</div>';
     $$('.opt', qa).forEach(b => b.onclick = () => { run.ans[q.id] = +b.dataset.k; run.confirm = false; render('answered'); });
     $('#qPrev').onclick = () => { run.i--; run.confirm = false; render('moved'); };
-    $('#qNext').onclick = () => { run.confirm = false; if (run.i + 1 < run.qs.length){ run.i++; render('moved'); } else finish(); };
+    $('#qNext').onclick = () => {
+      if (run.i + 1 < run.qs.length){ run.confirm = false; run.i++; render('moved'); }
+      else if (ex && left && !run.confirm){ run.confirm = true; render('confirm'); }
+      else finish();
+    };
     // Submitting with unanswered questions takes a second press, so a stray tap cannot end the test.
     if ($('#qEnd')) $('#qEnd').onclick = () => finish();
     if ($('#qSubmit')) $('#qSubmit').onclick = () => { if (left && !run.confirm){ run.confirm = true; render('confirm'); } else finish(); };
@@ -524,20 +537,20 @@ if (qa && window.AIOT_QUESTIONS) (function(){
     const rows = Object.keys(by).sort((a, b) => by[a].ok / by[a].n - by[b].ok / by[b].n);
     // Each chapter row can start a drill of that chapter's questions straight away.
     if (rows.length <= 1) h += '</div>';
-    if (rows.length > 1) h += '<h2>各章表現</h2><div class="tblwrap facts" tabindex="0" role="region" aria-label="表格，可左右捲動"><table><thead><tr><th>章節</th><th>答對</th><th><span class="sr">練習</span></th></tr></thead><tbody>' + rows.map(k => { const c = CH.find(x => x.id === k) || {}; return '<tr><td><a href="' + k + '.html"><span class="tag ' + c.subject + '">' + esc(c.code) + '</span> ' + esc(c.title) + '</a></td><td class="mono nw">' + by[k].ok + ' / ' + by[k].n + '</td><td class="nw"><button type="button" class="btn ghost" data-drill="' + k + '" aria-label="練這章：' + esc(c.code + ' ' + c.title) + '">練這章</button></td></tr>'; }).join('') + '</tbody></table></div></div>';
-    // Review in question order: wrong (and, timed, unanswered) ones stay open in full; right ones fold to their number and stem on phones and tablets (open from 901px).
+    if (rows.length > 1) h += '<h2>各章表現</h2><div class="tblwrap facts"><table><thead><tr><th>章節</th><th>答對</th><th><span class="sr">練習</span></th></tr></thead><tbody>' + rows.map(k => { const c = CH.find(x => x.id === k) || {}; return '<tr><td><a class="ch" href="' + k + '.html"><span class="tag ' + c.subject + '">' + esc(c.code) + '</span><span class="nm">' + esc(c.title) + '</span></a></td><td class="mono nw">' + by[k].ok + ' / ' + by[k].n + '</td><td class="nw"><button type="button" class="btn ghost" data-drill="' + k + '" aria-label="練這章：' + esc(c.code + ' ' + c.title) + '">練這章</button></td></tr>'; }).join('') + '</tbody></table></div></div>';
+    // Review in question order: wrong (and, timed, unanswered) ones stay open in full; right ones fold to their number and stem.
     const rev = run.qs.map((q, n) => ({q, n})).filter(x => run.mode === 'exam' || run.ans[x.q.id] != null);
-    if (rev.length) h += '<h2>檢討</h2>' + rev.map(({q, n}) => {
+    const miss = [wr.length && '錯 ' + wr.length + ' 題', run.mode === 'exam' && un.length && '未作答 ' + un.length + ' 題'].filter(Boolean).join('、');
+    if (rev.length) h += '<h2>檢討：' + (miss || '全部答對') + '</h2>' + rev.map(({q, n}) => {
       const p = run.ans[q.id];
-      if (p === q.a) return '<details class="ex okq" data-wide><summary><span class="qcap">' + qcap(q, n, '<span class="qv ok">✓ 答對</span>') + '</span><span class="st">' + esc(q.q) + '</span></summary>' + qBlock(q, p, true, false) + '</details>';
-      return '<div class="ex"><p class="qcap noread">' + qcap(q, n, '<span class="qv">' + (p == null ? '未作答' : '✕ 答錯') + '</span>') + '</p>' + qBlock(q, p == null ? -1 : p, true, false) + '</div>';
+      if (p === q.a) return '<details class="ex okq"><summary><span class="qcap">' + qcap(q, n, '<span class="qv ok">✓ 答對</span>') + '</span><span class="st">' + esc(q.q) + '</span></summary>' + qBlock(q, p, true, false) + '</details>';
+      return '<div class="ex"><p class="qcap noread">' + qcap(q, n, '<span class="qv">' + (p == null ? '未作答' : '✕ 答錯') + '</span>') + '</p>' + qBlock(q, p == null ? -1 : p, true, false, run.mode !== 'exam') + '</div>';
     }).join('') + '<div class="row qacts noread">' + acts(false) + '</div>';
     qa.innerHTML = h + '</div>';
     $$('.opt', qa).forEach(b => b.disabled = true);
-    syncWide(qa);
     initLoops(qa); addZoom(qa);
     const act = {
-      again: () => { run = null; forget(); qa.innerHTML = ''; $('#quizSetup').hidden = false; say(''); focusOn($('#qStart')); },
+      again: () => { run = null; forget(); qa.innerHTML = ''; setup(true); say(''); focusOn($('#qStart')); },
       redo: () => start(shuffle(wr), 'learn', true),
       rest: () => start(un, run.mode)
     };
@@ -572,7 +585,7 @@ if (qa && window.AIOT_QUESTIONS) (function(){
   // A link to practice.html#<chapter> on this page (no reload) does the same and brings the setup back; only such a link changes the hash here.
   addEventListener('hashchange', () => {
     if (!pick(location.hash.slice(1))) return;
-    clearInterval(tick); run = null; forget(); qa.innerHTML = ''; $('#quizSetup').hidden = false; say('');
+    clearInterval(tick); run = null; forget(); qa.innerHTML = ''; setup(true); say('');
     $('#quizSetup').scrollIntoView({block:'start'}); focusOn($('#qStart'));
   });
   // practice.html?q=<id>,<id> opens those questions directly (used to link a question and by the tests).
@@ -599,7 +612,7 @@ if (qa && window.AIOT_QUESTIONS) (function(){
     const qs = saved.ids.map(id => ALL.find(q => q.id === id));
     if (!qs.length || qs.some(q => !q)) return forget();
     run = {qs, mode:saved.mode, i:Math.min(saved.i | 0, qs.length - 1), ans:saved.ans || {}, perm:saved.perm || {}, t0:saved.t0, limit:saved.limit, done:saved.done, timeUp:saved.timeUp, redo:!!saved.redo};
-    $('#quizSetup').hidden = true; render();
+    setup(false); render();
     if (run.mode === 'exam' && !run.done) countdown();
   })();
 })();
@@ -617,16 +630,13 @@ const fitLab = svg => {
 };
 (function(){
   const check = () => { $$('.lab-viz svg').forEach(fitLab); $$('.tblwrap, article .dgs, .ref .dgs, .lab-viz').forEach(w => {
-    if (w.classList.contains('tblwrap')) { if (w.scrollWidth > w.clientWidth + 1) w.tabIndex = 0; else w.removeAttribute('tabindex'); }
     let h = w.previousElementSibling; if (h && !h.classList.contains('tblhint')) h = null;
     const over = w.scrollWidth > w.clientWidth + 1;
     if (over && !h) { h = document.createElement('p'); h.className = 'tblhint small muted noread noprint'; h.textContent = w.classList.contains('tblwrap') ? '表格可左右滑動 →' : '圖可左右滑動 →'; w.before(h); }
     if (h) h.hidden = !over;
-    // A figure that scrolls must be reachable by keyboard too (tables carry this in their markup).
-    if (!w.classList.contains('tblwrap')) {
-      if (over) { w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', '圖，可左右捲動'); }
-      else if (w.hasAttribute('tabindex')) { w.removeAttribute('tabindex'); w.removeAttribute('role'); w.removeAttribute('aria-label'); }
-    }
+    // What scrolls must be reachable by keyboard and named; what fits is no extra stop for the keyboard or a screen reader.
+    if (over) { w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', (w.classList.contains('tblwrap') ? '表格' : '圖') + '，可左右捲動'); }
+    else if (w.hasAttribute('tabindex')) { w.removeAttribute('tabindex'); w.removeAttribute('role'); w.removeAttribute('aria-label'); }
   }); };
   let queued = false;
   const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; check(); }); };
@@ -643,7 +653,7 @@ if (reader) (function(){
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const FIX = ios ? '到 iOS 設定下載中文語音' : '改用 Edge 或 Chrome';
   const BLOCK = 'h1,h2,h3,p,li,tr,figcaption,.qtext,.opt,[data-say]';
-  const SKIP = '.say,.noread,.side,.toc,.sidemenu,.pager,#reader,svg,video,.vid,.lab,.srcs,script,style';
+  const SKIP = '.say,.noread,.side,.toc,.sidemenu,.pager,#reader,svg,.lab,.srcs,script,style';
   const now = $('#reader .now'), pos = $('#rdPos'), txt = $('#rdText'), play = $('#rdPlay'), rate = $('#rdRate'), voiceSel = $('#rdVoice');
   let segs = [], idx = 0, chunk = 0, chunks = [], gen = 0, playing = false, voices = [], watchdog = null;
   const digits = {'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','ⁿ':'n'};
@@ -664,8 +674,8 @@ if (reader) (function(){
   function hidden(n, root){
     for (let p = n.parentElement; p && p !== root.parentElement; p = p.parentElement){
       if (p.hasAttribute('hidden') || p.hasAttribute('data-say')) return true;
-      // A part folded only to save room on a small screen is read like the rest, so reading a chapter covers the same parts at any width.
-      if (p.tagName === 'DETAILS' && !p.open && !p.hasAttribute('data-wide')) return true;
+      // The keywords fold only to save room: they are read like the rest of the chapter, and open when reading reaches them.
+      if (p.tagName === 'DETAILS' && !p.open && !p.hasAttribute('data-fold')) return true;
     }
     return false;
   }
@@ -686,7 +696,7 @@ if (reader) (function(){
   function mark(){
     $$('.reading-on').forEach(x => x.classList.remove('reading-on'));
     const s = segs[idx]; if (!s) return;
-    const fold = s.el.closest('details[data-wide]'); if (fold && fold !== s.el) fold.open = true;
+    const fold = s.el.closest('details[data-fold]'); if (fold && fold !== s.el) fold.open = true;
     s.el.classList.add('reading-on');
     const r = s.el.getBoundingClientRect(), top = cssPx('--hdr') + cssPx('--toch') + 12, bottom = innerHeight - reader.offsetHeight - 20;
     if (r.top < top || r.bottom > bottom) s.el.scrollIntoView({block:'center'});

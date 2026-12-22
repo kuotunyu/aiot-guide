@@ -9,7 +9,6 @@ Full legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>
 ## What counts as content
 
 - Chapter text, diagrams, glossary and practice questions in `content/`
-- Animations and posters in `static/media/`
 - Lab scenarios and wording in `static/assets/labs/`
 
 The code in `build.py`, `scripts/`, `tests/` and the program logic in `static/assets/` is licensed under the [MIT License](LICENSE).

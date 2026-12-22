@@ -41,7 +41,6 @@
       sleepShare: total > 0 ? sleepCharge / total : 0,
       // However long the interval gets, the sleep current alone sets this ceiling.
       maxDays: o.sleepUa > 0 ? o.capacityMah / (o.sleepUa / 1000) / 24 : Infinity,
-      halfCapacityDays: hours / 2 / 24,
     };
   }
   function batteryAdvice(est) {
@@ -57,23 +56,25 @@
   }
 
   // Lab settings: active mA, sleep µA, seconds awake, report interval in minutes, capacity mAh.
-  // PRESETS[0] is the chapter's example; the other two answer "12 times the interval, 12 times the life?".
+  // PRESETS[0] is the worked example in the figure above the lab. The lab opens on START, which answers
+  // the section's question: 12 times the interval, 12 times the life?
   const BATTERY_PRESETS = [
-    {name: '本節的例子（5 分鐘）', v: {active: 80, sleep: 100, sec: 5, min: 5, cap: 2000}},
+    {name: '上圖的例子（5 分鐘）', v: {active: 80, sleep: 100, sec: 5, min: 5, cap: 2000}},
     {name: '間隔拉到 1 小時', v: {active: 80, sleep: 100, sec: 5, min: 60, cap: 2000}},
     {name: '1 小時＋休眠降到 10 µA', v: {active: 80, sleep: 10, sec: 5, min: 60, cap: 2000}},
   ];
+  const BATTERY_START = 1;
   function labEstimate(v) {
     return batteryEstimate({activeMa: v.active, sleepUa: v.sleep, activeSec: v.sec, intervalSec: v.min * 60, capacityMah: v.cap});
   }
-  // Life compared with the chapter's example; null when the settings are the example itself.
+  // Life compared with the figure's example; null when the settings are the example itself.
   function vsExample(v) {
     const base = BATTERY_PRESETS[0].v;
     if (Object.keys(base).every(k => v[k] === base[k])) return null;
     return labEstimate(v).days / labEstimate(base).days;
   }
 
-  const api = {pinState, sampleReads, batteryEstimate, batteryAdvice, formatDays, BATTERY_PRESETS, labEstimate, vsExample};
+  const api = {pinState, sampleReads, batteryEstimate, batteryAdvice, formatDays, BATTERY_PRESETS, BATTERY_START, labEstimate, vsExample};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document === 'undefined') return;
 
@@ -85,7 +86,7 @@
     const c = (y0 + y1) / 2, w = hot ? 'la' : 'ln';
     if (kind === 'none') return '<line class="ln dash" x1="150" y1="' + y0 + '" x2="150" y2="' + y1 + '"/><text class="ts" x="164" y="' + (c + 5) + '">沒有電阻</text>';
     if (kind === 'resistor') {
-      return '<line class="' + w + '" x1="150" y1="' + y0 + '" x2="150" y2="' + (c - 26) + '"/><rect class="warn" x="128" y="' + (c - 26) + '" width="44" height="52" rx="4"/><line class="' + w + '" x1="150" y1="' + (c + 26) + '" x2="150" y2="' + y1 + '"/><text class="t" x="184" y="' + (c + 6) + '">10kΩ</text>';
+      return '<line class="' + w + '" x1="150" y1="' + y0 + '" x2="150" y2="' + (c - 26) + '"/><rect class="box" x="128" y="' + (c - 26) + '" width="44" height="52" rx="4"/><line class="' + w + '" x1="150" y1="' + (c + 26) + '" x2="150" y2="' + y1 + '"/><text class="t" x="184" y="' + (c + 6) + '">10kΩ</text>';
     }
     const a = c - 18, b = c + 18;
     const lever = pressed
@@ -98,7 +99,7 @@
     const s = pinState(mode, pressed), unknown = s.level === 'UNKNOWN';
     const word = unknown ? '不確定' : s.level;
     const pinClass = unknown ? 'warn' : s.level === 'HIGH' ? 'acc' : 'box';
-    return '<svg viewBox="90 0 385 306" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="輸入腳位電路：腳位目前讀到' + word + '">' +
+    return '<svg viewBox="106 0 368 306" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="輸入腳位電路：腳位目前讀到' + word + '">' +
       '<text class="tb tc" x="150" y="18">電源 3.3V</text><line class="ln" x1="120" y1="28" x2="180" y2="28"/>' +
       branch(s.top, 28, 150, s.hotTop, pressed) +
       branch(s.bottom, 150, 270, s.hotBottom, pressed) +
@@ -136,29 +137,29 @@
   function batteryBar(est) {
     const width = 440, work = Math.round(est.workShare * width);
     const pct = x => Math.round(x * 100) + '%';
-    return '<p class="small">一個週期用掉的電量：<b>工作 ' + pct(est.workShare) + '</b>&nbsp;<i class="key acc" aria-hidden="true"></i>，<b>休眠 ' + pct(est.sleepShare) + '</b>&nbsp;<i class="key warn" aria-hidden="true"></i></p><svg viewBox="0 0 480 34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一個週期的耗電比例：工作 ' + pct(est.workShare) + '，休眠 ' + pct(est.sleepShare) + '"><rect class="warn" x="20" y="4" width="' + width + '" height="26" rx="4"/><rect class="acc" x="20" y="4" width="' + work + '" height="26" rx="4"/></svg>';
+    return '<p class="small">一個週期的耗電：<b>工作 ' + pct(est.workShare) + '</b>&nbsp;<i class="key acc" aria-hidden="true"></i>，<b>休眠 ' + pct(est.sleepShare) + '</b>&nbsp;<i class="key soft" aria-hidden="true"></i></p><svg viewBox="0 0 480 34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一個週期的耗電比例：工作 ' + pct(est.workShare) + '，休眠 ' + pct(est.sleepShare) + '"><rect class="soft" x="20" y="4" width="' + width + '" height="26" rx="4"/><rect class="ln" x="20" y="4" width="' + width + '" height="26" rx="4"/><rect class="acc" x="20" y="4" width="' + work + '" height="26" rx="4"/></svg>';
   }
 
   function batteryLab(el) {
-    const v = Object.assign({}, BATTERY_PRESETS[0].v);
+    const v = Object.assign({}, BATTERY_PRESETS[BATTERY_START].v);
     const UNIT = {active: 'mA', sleep: 'µA', sec: ' 秒', min: ' 分鐘', cap: 'mAh'};
-    let active = 0;
-    el.innerHTML = '<h3>實驗：探頭的電池能撐多久？</h3><p class="small">看平均電流、續航天數，以及電量花在哪一段。</p>' +
+    let active = BATTERY_START;
+    el.innerHTML = '<h3>實驗：探頭的電池能撐多久？</h3><p class="small">間隔拉到 1 小時，續航會變成幾倍？</p>' +
       '<div class="chips" role="group" aria-label="設定">' + BATTERY_PRESETS.map((p, i) => '<button type="button" data-p="' + i + '">' + esc(p.name) + '</button>').join('') + '</div><div class="lab-form">' +
       slider('b-active', '工作電流', 1, 300, 1, v.active, UNIT.active) +
       slider('b-sleep', '休眠電流（1000µA＝1mA）', 1, 1000, 1, v.sleep, UNIT.sleep) +
       slider('b-sec', '每次工作時間', 0.5, 30, 0.5, v.sec, UNIT.sec) +
       slider('b-min', '回報間隔', 1, 60, 1, v.min, UNIT.min) +
       slider('b-cap', '電池容量', 200, 6000, 100, v.cap, UNIT.cap) +
-      '</div><p class="lab-say" aria-live="polite"></p><p class="lab-say lab-tip"></p><div class="lab-viz"></div><p class="small muted lab-note">這是忽略老化、溫度與穩壓損失的理想估算。低溫環境電池的可用容量會下降，冷凍櫃裡的探頭要留餘裕，實際續航要實測。</p>';
+      '</div><p class="lab-say" aria-live="polite"></p><p class="lab-say lab-tip"></p><div class="lab-viz"></div><p class="small muted lab-note">理想估算，未計老化、溫度與穩壓損失。</p>';
     const out = el.querySelector('.lab-say'), tip = el.querySelector('.lab-tip'), viz = el.querySelector('.lab-viz');
     function draw() {
       $$('[data-p]', el).forEach((b, i) => b.setAttribute('aria-pressed', String(i === active)));
       const e = labEstimate(v), x = vsExample(v);
-      out.innerHTML = '<b>平均電流約 ' + e.avgMa.toFixed(3) + ' mA，理想續航約 ' + esc(formatDays(e.days)) + '</b>（' + Math.round(e.hours).toLocaleString('en-US') + ' 小時）。' + (x === null ? '' : '和本節的例子相比：約 ' + x.toFixed(1) + ' 倍。');
+      out.innerHTML = '<b>理想續航約 ' + esc(formatDays(e.days)) + (x === null ? '' : '，是上圖例子的 ' + x.toFixed(1) + ' 倍') + '</b>。平均電流約 ' + e.avgMa.toFixed(3) + ' mA。';
       // The advice sits in its own block: the result above stays pinned on a phone while the sliders move, so it is kept to the numbers.
       tip.textContent = batteryAdvice(e);
-      viz.innerHTML = batteryBar(e) + ('<p class="small">間隔拉得再長，續航也不會超過「容量÷休眠電流」：約 ' + esc(formatDays(e.maxDays)) + '。若低溫下可用容量只剩一半（示意）：約 ' + esc(formatDays(e.halfCapacityDays)) + '。</p>');
+      viz.innerHTML = batteryBar(e) + ('<p class="small">間隔拉得再長，續航也不會超過「容量÷休眠電流」：約 ' + esc(formatDays(e.maxDays)) + '。</p>');
     }
     $$('input[type=range]', el).forEach(i => i.oninput = () => {
       const k = i.id.slice(2);

@@ -11,10 +11,7 @@ near(r.polling.emptyShare, 11 / 12);                // 1 of 12 polls finds new d
 assert.strictEqual(r.polling.missedShare, 0);
 assert.strictEqual(r.longPolling.requests, 12000);  // 60 changes × 2 requests (one 30 s timeout) × 100
 near(r.longPolling.delay, 0.05);
-near(r.longPolling.emptyShare, 0.5);
 assert.strictEqual(r.webSocket.requests, 100);      // one handshake each
-assert.strictEqual(r.webSocket.pushes, 6000);
-assert.strictEqual(r.webSocket.connections, 100);
 
 // Data faster than polling: polling misses changes, and long polling makes more requests than polling.
 r = compareUpdates(5, 1, 100);
@@ -31,11 +28,9 @@ r = compareUpdates(10, 10, 1);
 assert.strictEqual(r.polling.emptyShare, 0);
 assert.strictEqual(r.polling.missedShare, 0);
 assert.strictEqual(compareUpdates(5, 30, 1).longPolling.requests, 120);
-assert.strictEqual(compareUpdates(5, 30, 1).longPolling.emptyShare, 0);
 assert.strictEqual(compareUpdates(5, 45, 1).longPolling.requests, 160); // 80 changes × 2
 r = compareUpdates(5, 3600, 100);
 assert.strictEqual(r.longPolling.requests, 12000);  // re-asks every 30 s: 120/h × 100
-assert.strictEqual(r.webSocket.pushes, 100);
 assert(insight(5, 3600, 1).includes('變化慢、人又少，這組條件下輪詢就夠'));
 // Poll every 60 s, data every 300 s: 60 polls vs 12 x 10 = 120 long-poll requests. The cause is the 30 s timeout, not fast data.
 assert(insight(60, 300, 100).includes('逾時'));
@@ -66,19 +61,20 @@ const ratio = n => { const z = formatSizes(n, true).sizes; return z.xml / z.csv;
 assert(ratio(100) > ratio(1));
 
 // Closing verdict for the four presets in the lab (POLL[3] = 5 s, CHANGE / USERS by index).
+// Each one names the price of WebSocket: a connection that stays open.
 // 冷藏庫溫度看板: 5 s / 60 s / 100 people -> push, 100 connections
-assert(insight(5, 60, 100).includes('這組條件下推送較划算，代價是伺服器要掛著 100 條連線並處理重連'));
+assert(insight(5, 60, 100).endsWith('這組條件下 WebSocket 較划算，代價是要一直掛著 100 條連線，斷了還要重連。'));
 // 很少發生的超溫告警: 5 s / 3600 s / 100 people -> push
-assert(insight(5, 3600, 100).includes('這組條件下推送較划算'));
+assert(insight(5, 3600, 100).includes('這組條件下 WebSocket 較划算'));
 // 貨車每秒更新的追蹤畫面: 5 s / 1 s / 100 people -> polling misses, choose WebSocket
-assert(insight(5, 1, 100).endsWith('輪詢會漏、長輪詢更費，這組條件選 WebSocket。'));
+assert(insight(5, 1, 100).endsWith('輪詢會漏、長輪詢更費，這組條件選 WebSocket，代價是要一直掛著連線。'));
 // 只有一人看的倉庫螢幕: 30 s / 300 s / 1 person -> slow data, one viewer: polling is enough
-assert(insight(30, 300, 1).endsWith('變化慢、人又少，這組條件下輪詢就夠，做法最簡單。'));
+assert(insight(30, 300, 1).endsWith('變化慢、人又少，這組條件下輪詢就夠，不必像 WebSocket 一直掛著連線。'));
 // Few viewers with faster data that polling still keeps up with
-assert(insight(15, 15, 1).endsWith('人少、輪詢也跟得上變化，這組條件下輪詢就夠，做法最簡單。'));
+assert(insight(15, 15, 1).endsWith('人少、輪詢也跟得上變化，這組條件下輪詢就夠，不必像 WebSocket 一直掛著連線。'));
 // Missed changes win over few viewers; 10 viewers still count as few, 50 do not.
 assert(insight(5, 1, 1).includes('這組條件選 WebSocket'));
 assert(insight(5, 60, 10).includes('輪詢就夠'));
-assert(insight(5, 60, 50).includes('推送較划算'));
+assert(insight(5, 60, 50).includes('WebSocket 較划算'));
 
 console.log('labs-s2-22 ok');

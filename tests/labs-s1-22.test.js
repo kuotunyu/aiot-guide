@@ -1,6 +1,6 @@
 // Run: node aiot-guide/tests/labs-s1-22.test.js
 const assert = require('assert');
-const {rankWireless, checkFilter, topicMatches, simulateQos} = require('../static/assets/labs/s1-22.js');
+const {rankWireless, summarizeWireless, checkFilter, topicMatches, simulateQos} = require('../static/assets/labs/s1-22.js');
 
 // MQTT 5.0 section 4.7 examples
 assert(topicMatches('sport/tennis/player1/#', 'sport/tennis/player1'));
@@ -30,6 +30,7 @@ assert.deepStrictEqual([d(0, 'none'), d(0, 'message'), d(0, 'ack')], [1, 0, 1]);
 assert.deepStrictEqual([d(1, 'none'), d(1, 'message'), d(1, 'ack')], [1, 1, 2]);
 assert.deepStrictEqual([d(2, 'none'), d(2, 'message'), d(2, 'ack')], [1, 1, 1]);
 assert.strictEqual(simulateQos(2, 'none').packets, 4);
+assert.strictEqual(simulateQos(2, 'none').rows[0].pkt, 'PUBLISH', 'nothing was lost, so nothing is a resend');
 assert.strictEqual(simulateQos(1, 'none').packets, 2);
 assert.strictEqual(simulateQos(0, 'none').packets, 1);
 
@@ -62,5 +63,12 @@ assert(rankWireless(probe).find(t => t.id === 'lorawan').cautions.includes('距�
 assert.strictEqual(st(probe, 'zigbee'), 'ok');      // one step more range is not flagged
 assert.strictEqual(st(farm, 'lorawan'), 'ok');
 assert.strictEqual(st(box, 'ble'), 'ok');           // spare data rate alone is not flagged
+
+// One-line summary for the reader's own conditions: who fits, who needs care, or the trade-off when nobody does
+const sum = need => summarizeWireless(rankWireless(need));
+assert.strictEqual(sum(video), '符合：4G／5G。');
+assert(/^符合：LTE Cat\.1、4G／5G。要留意：/.test(sum(truck)), sum(truck));
+assert.strictEqual(sum({range: 3, data: 1, power: 0, mobile: 1}), '沒有完全符合的，可考慮：LoRaWAN、NB-IoT。');
+assert.strictEqual(sum({range: 3, data: 3, power: 0, mobile: 0}), '沒有技術同時符合：又遠、又快、又省電通常不能全要。放寬一個條件再看看。');
 
 console.log('labs: all tests passed');

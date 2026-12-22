@@ -2,10 +2,18 @@
 // Needs: node scripts/serve.mjs 8799 running (or SHOT_BASE pointing at any server for dist/). Rerun after changing layout or colours.
 // The pictures are real screenshots of the site, framed in a browser and phones on the site's own petrol-to-apricot band.
 const {chromium} = require('@playwright/test');
-const {mkdirSync} = require('fs');
+const {mkdirSync, readdirSync, readFileSync} = require('fs');
 const BASE = process.env.SHOT_BASE || 'http://127.0.0.1:8799/';
 const FONT = 'font-family:"Microsoft JhengHei","Noto Sans TC","PingFang TC",system-ui,sans-serif';
 mkdirSync('docs/assets', {recursive: true});
+
+// The numbers on the picture are counted from the content, so they cannot go stale.
+const chapters = readdirSync('content').filter(f => /^s\d-\d\d\.json$/.test(f)).map(f => JSON.parse(readFileSync('content/' + f, 'utf8')));
+const sections = chapters.flatMap(c => c.sections);
+const COUNT = {
+  labs: sections.filter(s => s.lab).length,
+  figs: sections.reduce((n, s) => n + (s.svg ? 1 : 0) + (s.figs || []).length, 0),
+};
 
 const theme = (p, t) => p.evaluate(t => { document.documentElement.dataset.theme = t; }, t);
 const scrollToFigure = (p, sel, text) => p.evaluate(([sel, text]) => {
@@ -19,6 +27,7 @@ const browser = (src, w) => `<div style="width:${w}px;border-radius:12px;overflo
 (async () => {
   const b = await chromium.launch(process.env.PW_CHANNEL ? {channel: process.env.PW_CHANNEL} : {});
   const shot = {};
+  const n = await b.newPage(); await n.goto(BASE + 'practice.html'); COUNT.questions = await n.evaluate(() => window.AIOT_QUESTIONS.length); await n.close();
   // Desktop: the OEE lab in 2-3.
   let p = await b.newPage({viewport: {width: 1440, height: 900}, deviceScaleFactor: 2, colorScheme: 'light'});
   await p.goto(BASE + 's2-23.html#oee'); await theme(p, 'light'); await p.waitForTimeout(600);
@@ -46,7 +55,7 @@ const browser = (src, w) => `<div style="width:${w}px;border-radius:12px;overflo
       <div style="font-size:30px;letter-spacing:.08em;color:#F0A983;font-weight:700">AIoT 導讀</div>
       <div style="font-size:60px;font-weight:800;line-height:1.25;margin-top:18px">一筆感測資料，<br>從現場走到決策</div>
       <div style="font-size:25px;line-height:1.7;margin-top:26px;color:#BFD1D3">感測、通訊、平台、資安到智慧製造，<br>用互動實驗與圖解一路走完。</div>
-      <div style="display:flex;gap:34px;margin-top:46px">${[['15', '章'], ['25', '互動實驗'], ['102', '張圖解'], ['253', '題練習']].map(([n, t]) => `<div><div style="font-size:52px;font-weight:800;line-height:1">${n}</div><div style="font-size:20px;color:#BFD1D3;margin-top:8px">${t}</div></div>`).join('')}</div>
+      <div style="display:flex;gap:34px;margin-top:46px">${[[chapters.length, '章'], [COUNT.labs, '互動實驗'], [COUNT.figs, '張圖解'], [COUNT.questions, '題練習']].map(([n, t]) => `<div><div style="font-size:52px;font-weight:800;line-height:1">${n}</div><div style="font-size:20px;color:#BFD1D3;margin-top:8px">${t}</div></div>`).join('')}</div>
     </div>
     <div style="position:absolute;left:640px;top:96px">${browser(png(shot.lab), 880)}</div>
     <div style="position:absolute;left:1290px;top:330px">${phone(png(shot.chapter), 250)}</div>

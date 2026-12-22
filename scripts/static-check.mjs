@@ -62,17 +62,17 @@ for (const [name, T] of [['light', light], ['dark', dark]]) {
 const KB = 1024, size = f => statSync(f).size, zipped = f => gzipSync(readFileSync(f)).length;
 // Upright phone drawings (svg.v-m) have their own cap in build.py (60 KB a page), so a page's budget counts the rest.
 const pageSize = f => size(f) - [...readFileSync(f, 'utf8').matchAll(/<svg class="v-m"[\s\S]*?<\/svg>/g)].reduce((a, m) => a + Buffer.byteLength(m[0]), 0);
-const budget = [[f => extname(f) === '.mp4', 2.0 * KB * KB, 'video'], [f => extname(f) === '.jpg', 200 * KB, 'poster'], [f => extname(f) === '.png', 300 * KB, 'image'], [f => extname(f) === '.html', 120 * KB, 'page'], [f => extname(f) === '.js' && !f.endsWith('questions.js'), 26 * KB, 'script'], [f => f.endsWith('questions.js'), 250 * KB, 'question bank'], [f => extname(f) === '.css', 15 * KB, 'stylesheet']];
+const budget = [[f => extname(f) === '.png', 300 * KB, 'image'], [f => extname(f) === '.html', 120 * KB, 'page'], [f => extname(f) === '.js' && !f.endsWith('questions.js'), 26 * KB, 'script'], [f => f.endsWith('questions.js'), 250 * KB, 'question bank'], [f => extname(f) === '.css', 15 * KB, 'stylesheet']];
 const measure = (f, label) => label === 'page' ? pageSize(f) : label === 'script' || label === 'stylesheet' ? zipped(f) : size(f);
 for (const f of files) for (const [test, max, label] of budget) if (test(f) && measure(f, label) > max) problems.push(`${label} over budget: ${f} ${(measure(f, label) / KB).toFixed(1)} KB${label === 'script' || label === 'stylesheet' ? ' gzip' : ''} > ${(max / KB).toFixed(0)} KB`);
 const total = files.reduce((a, f) => a + size(f), 0);
 if (total > 20 * KB * KB) problems.push(`site over 20 MB: ${(total / KB / KB).toFixed(1)} MB`);
-for (const n of pages) for (const m of read(n).matchAll(/<video\b[^>]*>/g)) if (/autoplay/.test(m[0]) || !/preload="none"/.test(m[0])) problems.push(`${n}: video must not autoplay or preload`);
+for (const n of pages) if (/<video\b/.test(read(n))) problems.push(`${n}: no videos (SPEC 循環小動畫: draw a loop figure in the page instead)`);
 
 // Discovery files
 const sm = read('sitemap.xml');
 for (const n of pages) if (n !== '404.html' && n !== 'index.html' && !sm.includes(n)) problems.push(`sitemap missing ${n}`);
-for (const f of ['robots.txt', 'llms.txt', '.nojekyll', 'favicon.svg', 'assets/og-card-2.png']) if (!existsSync(join(DIST, f))) problems.push(`missing ${f}`);
+for (const f of ['robots.txt', 'llms.txt', '.nojekyll', 'favicon.svg', 'assets/og-card-3.png']) if (!existsSync(join(DIST, f))) problems.push(`missing ${f}`);
 
 if (problems.length) { console.error(problems.join('\n')); console.error(`\n${problems.length} problem(s)`); process.exit(1); }
 console.log(`static check passed: ${pages.length} pages, ${files.length} files, ${(total / KB / KB).toFixed(1)} MB`);

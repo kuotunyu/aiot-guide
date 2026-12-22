@@ -97,9 +97,9 @@
 
     el.innerHTML = '<h3>實驗：同一台壓縮機，兩種讀法</h3><p class="small">先只看 Modbus 收到什麼，再打開對照表，改比例因子與型別解出真值。接著在 OPC UA 瀏覽同一筆資料。</p>' +
       '<div class="lab-form"><div class="lab-brand"></div></div>' +
-      '<div class="lab-form"><div><h4>Modbus：讀暫存器</h4><div class="chips" role="group" aria-label="暫存器位址">' + ADDRESSES.map(a => '<button type="button" data-a="' + a + '">' + a + '</button>').join('') + '</div><div class="m-wire"></div><div class="m-form"></div><p class="lab-say m-out" aria-live="polite"></p><div class="m-table"></div></div>' +
+      '<div class="lab-form"><div><h4>Modbus：讀暫存器</h4><div class="chips" role="group" aria-label="暫存器位址">' + ADDRESSES.map(a => '<button type="button" data-a="' + a + '">' + a + '</button>').join('') + '</div><div class="m-wire"></div><div class="m-form lab-form"></div><p class="lab-say m-out" aria-live="polite"></p><div class="m-table"></div></div>' +
       '<div><h4>OPC UA：瀏覽節點</h4><p class="small">Objects ▸ Compressor01（物件）</p><div class="chips" role="group" aria-label="變數節點">' + POINT_ORDER.map(k => '<button type="button" data-n="' + k + '">' + esc(POINTS[k].browse) + '</button>').join('') + '</div><div class="o-out" aria-live="polite"></div></div></div>' +
-      '<div class="tasks"><b>挑戰</b>' + TASKS.map((t, i) => '<div class="task" data-t="' + i + '"><span class="mark" aria-hidden="true">○</span><span>' + esc(t.q) + '</span><button type="button" class="linkbtn">看答案</button></div>').join('') + '</div>' +
+      '<div class="tasks"><b>挑戰</b>' + TASKS.map((t, i) => '<div class="task" data-t="' + i + '"><span class="mark" style="visibility:hidden" aria-hidden="true">✓</span><span>' + esc(t.q) + '</span><button type="button" class="linkbtn">看答案</button></div>').join('') + '</div>' +
       '<p class="small muted">對照表與節點內容都是本站虛構的簡化例子，只讀單一暫存器。真實設備的編號要查原廠文件；節點有沒有單位，要看 Server 怎麼建模。這裡假設兩家 Server 採用同一套型別定義，所以名稱相同；NodeId 仍可能不同。</p>';
 
     const brandEl = el.querySelector('.lab-brand'), wire = el.querySelector('.m-wire'), form = el.querySelector('.m-form');
@@ -140,7 +140,7 @@
           msg = '<b>算出 ' + shown + '，實際是 ' + num(r.truth.value) + ' ' + esc(r.truth.unit) + '。</b>' + esc(why.join('；')) + '。協定不會替你發現這種錯。';
         }
         mOut.innerHTML = msg;
-        mTable.innerHTML = '<div class="tblwrap wide" tabindex="0" role="region" aria-label="表格，可左右捲動"><table><thead><tr><th>位址</th><th>名稱</th><th>比例</th><th>型別</th></tr></thead><tbody>' + ADDRESSES.map(a => {
+        mTable.innerHTML = '<div class="tblwrap wide"><table><thead><tr><th>位址</th><th>名稱</th><th>比例</th><th>型別</th></tr></thead><tbody>' + ADDRESSES.map(a => {
           const x = BRANDS[s.brand].map[a], p = POINTS[x.point];
           return '<tr><td>' + (a === s.ref ? '<b>' + a + '</b>' : a) + '</td><td>' + esc(p.name) + '（' + esc(p.unit) + '）</td><td>×' + x.scale + '</td><td>' + x.type + '</td></tr>';
         }).join('') + '</tbody></table></div>';
@@ -153,11 +153,11 @@
         row('ok', '節點', '型別', esc(n.dataType) + '（DataType）') +
         row('ok', '節點', '存取', (n.write ? '可讀可寫' : '唯讀') + '（AccessLevel）') +
         row('ok', '節點', '狀態', 'Good（StatusCode）') +
-        row('maybe', '定位', 'NodeId', '<code>' + esc(n.nodeId).replace(';', ';<wbr>') + '</code>') + '</ul><p class="lab-say">' + esc(BRANDS[s.brand].label) + '：比例因子對這裡沒有作用，換算在 Server 端做完了。</p>';
+        row('ok', '節點', 'NodeId', '<code>' + esc(n.nodeId).replace(';', ';<wbr>').replace('Comp01.', 'Comp01.<wbr>') + '</code>') + '</ul><p class="lab-say">' + esc(BRANDS[s.brand].label) + '：比例因子對這裡沒有作用，換算在 Server 端做完了。</p>';
       $$('.task', el).forEach((d, i) => {
         // Tasks 1 and 2 need different brands, so a finished task stays ticked.
         const done = reached[i] = reached[i] || TASKS[i].done(s);
-        d.classList.toggle('done', done); d.querySelector('.mark').textContent = done ? '✓' : '○';
+        d.classList.toggle('done', done); d.querySelector('.mark').style.visibility = done ? '' : 'hidden';
       });
     }
     $$('[data-a]', el).forEach(b => b.onclick = () => { s.ref = +b.dataset.a; draw(); });

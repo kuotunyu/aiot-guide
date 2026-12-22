@@ -51,7 +51,7 @@
     const c = CLUES[i], right = c.a === sel;
     return {right, text: right
       ? '對。先查：' + SEGMENTS[c.a].look
-      : '再想想。上面選的是「' + SEGMENTS[sel].name + '」，它的症狀和這條線索對不上。'};
+      : '再想想。你選的是「' + SEGMENTS[sel].name + '」，它的症狀和這條線索對不上。'};
   }
 
   const api = {LAYERS, ITEMS, gradeLayers, STATIONS, SEGMENTS, symptoms, CLUES, gradeClue};
@@ -79,46 +79,50 @@
   }
 
   function pathLab(el) {
-    // Diagram parts in path order: node, band, node, band, node, band... mapped to SEGMENTS order.
-    const PARTS = [
-      {x: 1, w: 88, label: '探頭', node: true},
-      {x: 90, w: 80, label: '短距無線'},
-      {x: 171, w: 88, label: '閘道器', node: true},
-      {x: 260, w: 80, label: 'Wi-Fi、網際網路'},
-      {x: 341, w: 88, label: '平台', node: true},
-      {x: 430, w: 80, label: '網頁連線'},
-    ];
-    const svg = '<svg viewBox="0 0 600 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="資料路徑：探頭、短距無線、閘道器、Wi-Fi 與網際網路、平台、網頁連線、畫面"><defs><marker id="s1-21-lab-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk"/></marker></defs><text x="0" y="20" class="ts tc" data-mark>斷在這裡</text>' +
-      PARTS.map((p, i) => p.node
-        ? '<rect data-s="' + i + '" x="' + p.x + '" y="30" width="' + p.w + '" height="60" rx="8" class="box"/><text x="' + (p.x + p.w / 2) + '" y="66" class="tb tc" data-s="' + i + '">' + esc(p.label) + '</text>'
-        : '<rect data-s="' + i + '" x="' + p.x + '" y="45" width="' + p.w + '" height="30" class="soft"/><line x1="' + (p.x + 6) + '" y1="60" x2="' + (p.x + p.w - 6) + '" y2="60" class="la" marker-end="url(#s1-21-lab-arr)"/><text x="' + (p.x + p.w / 2) + '" y="112" class="ts tc">' + esc(p.label) + '</text>').join('') +
-      '<rect x="511" y="30" width="88" height="60" rx="8" class="box"/><text x="555" y="66" class="tb tc">畫面</text></svg>';
+    // Diagram parts in path order: node, link, node, link, node, link... mapped to SEGMENTS order; the last node (畫面) is only an end point.
+    // Two sets of places: 600 wide, and 360 wide for phones, where the same parts sit closer so the text stays 16px and nothing scrolls sideways.
+    const NAMES = ['探頭', '短距無線', '閘道器', 'Wi-Fi、網際網路', '平台', '網頁連線'], isNode = i => i % 2 === 0;
+    const phone = matchMedia('(max-width:600px)');
+    let parts = [];
+    function drawPath() {
+      const m = phone.matches, W = m ? 360 : 600, node = m ? 62 : 88, link = m ? 36 : 82, top = 30, h = m ? 46 : 60, mid = top + h / 2;
+      const at = i => 1 + Math.floor(i / 2) * (node + link) + (isNode(i) ? 0 : node);
+      parts = NAMES.map((label, i) => ({x: at(i), w: isNode(i) ? node : link, label}));
+      const box = (x, extra) => '<rect' + extra + ' x="' + x + '" y="' + top + '" width="' + node + '" height="' + h + '" rx="6" class="box"/>';
+      viz.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (top + h + (m ? 52 : 34)) + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="資料路徑：探頭、短距無線、閘道器、Wi-Fi 與網際網路、平台、網頁連線、畫面"><defs><marker id="s1-21-lab-arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk"/></marker></defs><text x="0" y="20" class="t tc" data-mark>斷在這裡</text>' +
+        parts.map((p, i) => { const c = p.x + p.w / 2; return isNode(i)
+          ? box(p.x, ' data-s="' + i + '"') + '<text x="' + c + '" y="' + (mid + 6) + '" class="tb tc" data-s="' + i + '">' + esc(p.label) + '</text>'
+          : '<rect data-s="' + i + '" x="' + p.x + '" y="' + (mid - 15) + '" width="' + p.w + '" height="30" class="soft"/><line x1="' + (p.x + 4) + '" y1="' + mid + '" x2="' + (p.x + p.w - 3) + '" y2="' + mid + '" class="la" marker-end="url(#s1-21-lab-arr)"/>' +
+            // On a phone 「Wi-Fi、網際網路」 breaks after the comma, or it would run into its neighbours.
+            (m ? p.label.replace('、', '、|').split('|') : [p.label]).map((s, k) => '<text x="' + c + '" y="' + (top + h + 23 + k * 19) + '" class="t tc">' + esc(s) + '</text>').join(''); }).join('') +
+        box(at(6), '') + '<text x="' + (at(6) + node / 2) + '" y="' + (mid + 6) + '" class="tb tc">畫面</text></svg>';
+      $$('[data-s]', viz).forEach(s => s.addEventListener('click', () => { sel = +s.dataset.s; draw(); }));
+    }
     let sel = 2;
-    el.innerHTML = '<h3>實驗：畫面不更新，斷在哪一段？</h3><p class="small">點一段假設它壞了，看各站還剩什麼、出現什麼症狀。</p><div class="lab-viz">' + svg + '</div><div class="chips" role="group" aria-label="故障的位置">' + SEGMENTS.map((s, i) => '<button type="button" data-k="' + i + '">' + esc(s.name) + '</button>').join('') + '</div><ul class="topics"></ul><p class="lab-say" aria-live="polite"></p><div class="tasks"><b>反過來想：聽到這些線索，你會先懷疑哪一段？</b><p class="small">先在上面選一段，再按「就是上面選的這段」。</p>' + CLUES.map(c => '<div class="task"><span class="mark" aria-hidden="true">○</span><span>' + esc(c.q) + '<span class="res" aria-live="polite"></span></span><button type="button" class="linkbtn" data-pick>就是上面選的這段</button><button type="button" class="linkbtn" data-show>看答案</button></div>').join('') + '</div><p class="small muted">簡化模型：一次只壞一處，貨車走自己的行動網路，不經過倉庫閘道器。實際系統可能多處同時出問題。</p>';
-    const list = el.querySelector('.topics'), say = el.querySelector('.lab-say'), mark = el.querySelector('[data-mark]');
+    el.innerHTML = '<h3>實驗：畫面不更新，斷在哪一段？</h3><p class="small">點一段假設它壞了，看各站還剩什麼、出現什麼症狀。</p><div class="lab-viz"></div><div class="chips" role="group" aria-label="故障的位置">' + SEGMENTS.map((s, i) => '<button type="button" data-k="' + i + '">' + esc(s.name) + '</button>').join('') + '</div><ul class="topics"></ul><p class="lab-say" aria-live="polite"></p><div class="tasks"><b>反過來想：聽到這些線索，你會先懷疑哪一段？</b><p class="small">先在上面選一段，再按「就是上面選的這段」。</p>' + CLUES.map(c => '<div class="task"><span class="mark" style="visibility:hidden;font-weight:800" aria-hidden="true">✓</span><span>' + esc(c.q) + '<span class="res" aria-live="polite"></span></span><button type="button" class="linkbtn" data-pick>就是上面選的這段</button><button type="button" class="linkbtn" data-show>看答案</button></div>').join('') + '</div><p class="small muted">簡化模型：一次只壞一處，貨車走自己的行動網路，不經過倉庫閘道器。實際系統可能多處同時出問題。</p>';
+    const viz = el.querySelector('.lab-viz'), list = el.querySelector('.topics'), say = el.querySelector('.lab-say');
     function draw() {
       $$('[data-k]', el).forEach((b, i) => b.setAttribute('aria-pressed', String(i === sel)));
-      $$('rect[data-s]', el).forEach(r => { const i = +r.dataset.s; r.setAttribute('class', i === sel ? 'bad' : PARTS[i].node ? 'box' : 'soft'); });
-      mark.setAttribute('x', PARTS[sel].x + PARTS[sel].w / 2);
+      $$('rect[data-s]', el).forEach(r => { const i = +r.dataset.s; r.setAttribute('class', i === sel ? 'bad' : isNode(i) ? 'box' : 'soft'); });
+      // Keep the label inside the picture when the first part is the broken one.
+      viz.querySelector('[data-mark]').setAttribute('x', Math.max(34, parts[sel].x + parts[sel].w / 2));
       list.innerHTML = symptoms(sel).map(s => '<li class="' + (s.ok ? 'hit' : '') + '"><span class="tick">' + (s.ok ? '正常' : '停住') + '</span><span>' + esc(s.name) + '</span></li>').join('');
       say.innerHTML = '<b>症狀：</b>' + esc(SEGMENTS[sel].symptom) + '<br><b>先查：</b>' + esc(SEGMENTS[sel].look);
     }
     $$('[data-k]', el).forEach((b, i) => b.onclick = () => { sel = i; draw(); });
-    $$('[data-s]', el).forEach(s => s.addEventListener('click', () => { sel = +s.dataset.s; draw(); }));
-    const done = {};
     $$('.task', el).forEach((row, i) => {
       const res = row.querySelector('.res');
       row.querySelector('[data-pick]').onclick = () => {
         const g = gradeClue(i, sel);
-        if (g.right) done[i] = true;
-        row.classList.toggle('done', !!done[i]);
-        row.querySelector('.mark').textContent = done[i] ? '✓' : '○';
-        res.textContent = '　' + g.text;
+        // The ✓ is there from the start but hidden, so its place is kept and the text does not move.
+        if (g.right) { row.classList.add('done'); row.querySelector('.mark').style.visibility = ''; }
+        res.textContent = g.text;
       };
       // Show the answer in the row itself as well, so the tap visibly does something; the mark stays as it was.
-      row.querySelector('[data-show]').onclick = () => { sel = CLUES[i].a; draw(); res.textContent = '　答案：' + SEGMENTS[sel].name + '。先查：' + SEGMENTS[sel].look + '（上面的路徑圖已標出）'; };
+      row.querySelector('[data-show]').onclick = () => { sel = CLUES[i].a; draw(); res.textContent = '答案：' + SEGMENTS[sel].name + '。先查：' + SEGMENTS[sel].look + '（上面的路徑圖已標出）'; };
     });
-    draw();
+    phone.addEventListener && phone.addEventListener('change', () => { drawPath(); draw(); });
+    drawPath(); draw();
   }
 
   root.AIOTLab.register('s1-21-layers', layersLab);

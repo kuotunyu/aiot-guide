@@ -130,7 +130,7 @@
         html += '<ul class="rank">' + STORES.filter(s => s.id !== pick).map(s => { const x = evaluateStore(d.id, s.id); return '<li class="' + cls[x.verdict] + '"><span class="st">' + word[x.verdict] + '</span><b>' + esc(s.name) + '</b><span class="why">' + esc(x.why) + '</span></li>'; }).join('') + '</ul>';
       }
       out.innerHTML = html;
-      out.querySelector('button').onclick = () => { open[d.id] = !open[d.id]; drawOne(d); };
+      out.querySelector('button').onclick = () => { open[d.id] = !open[d.id]; drawOne(d); out.querySelector('button').focus(); };
     }
     function drawSum() {
       const s = summarize(choices);
@@ -145,18 +145,20 @@
   }
 
   function cloudLab(el) {
-    const done = {};
-    el.innerHTML = '<h3>實驗：出事了，誰要處理？</h3><p class="small">對照上面的分工圖，判斷該由誰處理。</p><div class="tasks">' +
-      TASKS.map((t, i) => '<div class="task" data-t="' + i + '"><span class="mark" aria-hidden="true">○</span><span>' + esc(t.q) + '<span class="res" aria-live="polite"></span></span><button type="button" class="linkbtn" data-a="you">自己</button><button type="button" class="linkbtn" data-a="vendor">業者</button></div>').join('') +
-      '</div><p class="small muted">這是典型分工的簡化，實際依服務契約而定。</p>';
-    $$('.task', el).forEach((row, i) => {
-      const t = TASKS[i], res = row.querySelector('.res');
-      $$('button', row).forEach(b => b.onclick = () => {
-        const right = b.dataset.a === owner(t.model, t.layer);
-        if (right) done[i] = true;
-        row.classList.toggle('done', !!done[i]);
-        row.querySelector('.mark').textContent = done[i] ? '✓' : '○';
-        res.textContent = '　' + (right ? '對。' + t.why : '再想想。對照上面的圖，看題目說的模式這一層由誰管。');
+    const OWNERS = [['you', '自己'], ['vendor', '業者']];
+    // Same buttons and colours as the CIA lab in 2.5: green when right, red when not.
+    const pick = (q, i) => '<div class="seg" role="radiogroup" aria-label="' + esc(q) + '">' + OWNERS.map(o => '<label><input type="radio" name="s1-24-cloud-' + i + '" value="' + o[0] + '"><span>' + o[1] + '</span></label>').join('') + '</div>';
+    el.innerHTML = '<h3>實驗：出事了，誰要處理？</h3><p class="small">對照上面的分工圖，判斷該由誰處理。</p>' +
+      TASKS.map((t, i) => '<div class="tasks"><div class="task"><span class="mark" style="visibility:hidden;font-weight:800" aria-hidden="true">✓</span><span>' + esc(t.q) + '<span class="res" aria-live="polite"></span></span>' + pick(t.q, i) + '</div></div>').join('') +
+      '<p class="small muted">這是典型分工的簡化，實際依服務契約而定。</p>';
+    $$('.tasks', el).forEach((box, i) => {
+      const t = TASKS[i], row = box.firstChild, res = row.querySelector('.res');
+      $$('input', row).forEach(input => input.onchange = () => {
+        const right = input.value === owner(t.model, t.layer);
+        box.classList.toggle('ok', right); box.classList.toggle('bad', !right);
+        // The ✓ is there from the start but hidden, so its place is kept and the text does not move.
+        row.classList.toggle('done', right); row.querySelector('.mark').style.visibility = right ? '' : 'hidden';
+        res.textContent = right ? '對。' + t.why : '再想想。對照上面的圖，看題目說的模式這一層由誰管。';
       });
     });
   }

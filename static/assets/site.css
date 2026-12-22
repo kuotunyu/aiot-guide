@@ -5,7 +5,7 @@
   --s1:#1F5867; --s1-soft:#E0ECEE; --s2:#7E4720; --s2-soft:#F6ECDF; --band2:#4E3424; --band2-muted:#E3D3C5;
   --ok:#1A4F30; --ok-soft:#DBEDE1; --bad:#9B3341; --bad-soft:#FBECEF; --warn:#664A0E; --warn-soft:#F7F0E0;
   --sans:system-ui,-apple-system,"Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Noto Sans TC",sans-serif;
-  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Noto Sans TC",monospace;
   --band:#22434C; --band-ink:#F5F8F7; --band-muted:#BFD1D3; --band-accent:#F5F8F7; --band-hot:#F0A983;
   color-scheme:light; --r:4px; --hdr:66px; --gut:20px; --sp1:4px; --sp2:8px; --sp3:12px; --sp4:16px; --sp5:24px; --sp6:32px;
 }
@@ -39,6 +39,8 @@ button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 b,strong{font-weight:700}
 h1,h2,h3{line-height:1.35;text-wrap:balance}
+/* A long section heading breaks at a comma or a space, not inside a word. */
+article h2 .txt{word-break:keep-all;overflow-wrap:anywhere}
 p,li,figcaption{text-wrap:pretty}
 h1{font-size:clamp(30px,4vw,42px);font-weight:800;margin:0 0 8px}
 h2{font-size:27px;font-weight:800;margin:0 0 12px}
@@ -97,38 +99,37 @@ sub,sup{font-size:max(.75em,16px);line-height:0}
 .s2 .tag,.tag.s2{color:var(--s2)}
 
 /* home */
-.hero{padding-block:24px}
+.hero{padding-block:var(--sp5);display:grid;gap:var(--sp4) 48px}
+.hero h1 span{display:inline-block}
 .hero .row{margin-top:16px}
+
 .hero .lead{font-size:clamp(19px,2vw,22px);max-width:40em;color:var(--muted);margin:0}
-.trace{margin:30px 0 8px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;position:relative}
-.stop{position:relative;padding:34px 12px 0 0;min-width:0}
-.stop::before{content:"";position:absolute;left:0;right:0;top:11px;height:3px;background:var(--s2)}
-.stop:last-child::before{right:40%}
-.stop::after{content:"";position:absolute;left:0;top:3px;width:19px;height:19px;box-sizing:border-box;border-radius:50%;background:var(--surface);border:4px solid var(--s1)}
-.stop b{display:block;font-size:22px;line-height:1.35}
-.stop .what{display:block;font-size:17px;line-height:1.5;color:var(--muted);margin:var(--sp1) 0 var(--sp2)}
-/* Chapter codes on the map: big enough to read across the room; each stop's codes start on one line with the other stops'. */
-.codes{display:flex;flex-wrap:wrap;gap:var(--sp2);align-self:start}
-.stop a,.across a{display:inline-flex;align-items:center;min-height:46px;font:700 var(--codefs,20px)/1.4 var(--mono);padding:4px var(--codepad,14px);border:1px solid var(--line);border-radius:var(--r);text-decoration:none}
-.stop a:hover,.across a:hover{border-color:var(--accent)}
-/* 「貫穿全程」: the label, then one group per topic (name and its codes); groups sit apart by a wider gap, no 「｜」. */
-.across{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp2) var(--sp5);margin:var(--sp4) 0 0;font-size:18px;color:var(--muted)}
-.across b{color:var(--text)}
-.across .ag{display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--sp2)}
-@media (min-width:901px){.trace{grid-template-rows:repeat(3,auto)}.stop{grid-row:span 3;display:grid;grid-template-rows:subgrid;row-gap:0}}
-@media (min-width:901px) and (max-width:1440px){.trace,.across{--codefs:18px;--codepad:12px}}
-@media (max-width:600px){.trace,.across{--codefs:19px}}
-@media (max-width:900px){
-  .trace{grid-template-columns:1fr;margin-left:4px}
-  .stop{padding:0 0 18px 34px}
-  .stop::before{left:8px;right:auto;top:0;bottom:0;width:3px;height:auto}
-  .stop:last-child::before{right:auto;bottom:60%}
-  .stop::after{top:6px}
+/* The home picture: one reading's round trip. The apricot line is the reading; dashed teal is the command back. */
+.scene{max-width:540px}
+.scene svg{display:block;width:100%;height:auto;font-family:var(--sans)}
+.scene .tr{fill:none;stroke:var(--s2);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.scene .tr.dash{stroke-dasharray:1 8}
+.scene :is(.hott,.hotf){fill:var(--s2)}
+.scene .hot{fill:none;stroke:var(--s2);stroke-width:3.5;stroke-linecap:round}
+.scene .pk{fill:var(--s2-soft);stroke:var(--s2);stroke-width:1.5}
+.scene .pkl{fill:none;stroke:var(--s2);stroke-width:1.5}
+/* svg in the selector: the shared figure rules further down set the size too */
+@media (max-width:600px){.scene svg text{font-size:20px}.scene svg .rec{font-size:18px}}
+@media (min-width:901px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,520px);align-items:center}}
+@media screen and (prefers-reduced-motion:no-preference){
+  .js:not(.seen) .scene :is(.d1,.d2,.d5,.d6){stroke-dasharray:1;animation:scene-draw .9s ease-in-out both}
+  .js:not(.seen) .scene :is(.f2,.f3,.f4,.f7,.f8){animation:scene-in .3s ease-out both}
+  .js:not(.seen) .scene .d1{animation-delay:.3s}.js:not(.seen) .scene .f2{animation-delay:1.1s}.js:not(.seen) .scene .d2{animation-duration:.5s;animation-delay:1.3s}
+  .js:not(.seen) .scene .f3{animation-delay:1.8s}.js:not(.seen) .scene .f4{animation-delay:2.1s}.js:not(.seen) .scene .d5{animation-duration:.25s;animation-delay:2.4s}
+  .js:not(.seen) .scene .d6{animation-duration:.7s;animation-delay:2.6s}.js:not(.seen) .scene .f7{animation-delay:3.2s}.js:not(.seen) .scene .f8{animation-delay:3.6s}
 }
+@keyframes scene-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes scene-in{from{opacity:0}to{opacity:1}}
+.chnote{margin:0 0 var(--sp4)}
 .band{padding-block:24px;border-top:1px solid var(--line)}
+@media (max-width:600px){.hero{padding-block:var(--sp3);gap:var(--sp3)}.band{padding-block:var(--sp3) var(--sp5)}.chnote{margin-bottom:var(--sp3);line-height:1.55}}
 .subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:var(--sp6)}
 .subject h2{margin-bottom:var(--sp1);border-top:4px solid var(--subj);padding-top:var(--sp2)}
-#map h2{margin:0 0 8px}
 .subject .desc{margin:0 0 12px;color:var(--muted)}
 .chlist{list-style:none;padding:0;margin:0}
 .chlist li{margin:0;border-top:1px solid var(--line)}
@@ -137,14 +138,7 @@ sub,sup{font-size:max(.75em,16px);line-height:0}
 .chlist .tag{font-size:22px}
 .chlist .t{font-weight:700;display:block;line-height:1.45;font-size:20px}
 .chlist .d{display:block;font-size:17px;line-height:1.55;color:var(--muted)}
-.chlist .m{display:block;font-size:16px;color:var(--muted);margin-top:var(--sp1)}
 @media (max-width:600px){.chlist a{grid-template-columns:2.9em minmax(0,1fr);gap:var(--sp2)}.chlist .tag{font-size:20px}}
-.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--sp3)}
-.tool{display:block;padding:var(--sp4);border:1px solid var(--line);background:var(--surface);text-decoration:none;color:var(--text)}
-.tool:hover{border-color:var(--accent)}
-.tool b{display:block;font-size:21px}
-.tool span{font-size:17px;color:var(--muted);line-height:1.55;display:block}
-
 /* chapter layout */
 .doc{display:grid;grid-template-columns:270px minmax(0,1fr) 210px;gap:var(--sp6);align-items:start;padding-block:24px 32px}
 @media (min-width:1241px) and (max-width:1440px){.doc{grid-template-columns:276px minmax(0,740px) 176px;gap:var(--sp5)}}
@@ -205,16 +199,19 @@ article{min-width:0}
 .loc a{color:var(--band-muted);text-decoration:none}
 .loc li.on a{color:var(--band-ink);font-weight:700}
 .loc li.on::after{background:var(--band-hot);border-color:var(--band-hot)}
-.acrossnote{font-size:16px;color:var(--band-muted)}
+/* A chapter about the whole path: every stop lit and the line between them too. */
+.loc.all li::before{height:3px;background:var(--band-hot)}
 .case{border-left:4px solid var(--subj);background:var(--subj-soft);padding:var(--sp3) var(--sp5);margin:var(--sp4) 0}
 .case p{margin:4px 0 0}
 .case>b{display:block;text-wrap:balance}
 .pr{background:var(--accent-soft);padding:var(--sp3) var(--sp4);margin:var(--sp4) 0}
-.pr summary{cursor:pointer;font-weight:700;line-height:1.6}
+.pr summary{cursor:pointer;line-height:1.6}
 .prk{display:inline-block;font-size:16px;font-weight:700;background:var(--accent);color:var(--accent-ink);padding:2px 8px;margin-right:8px;text-indent:0}
 .pr p{margin:8px 0 0}
 .more{border:1px solid var(--line);padding:var(--sp2) var(--sp4);margin:var(--sp4) 0;background:var(--surface)}
 .more summary{cursor:pointer;color:var(--accent);font-weight:700}
+/* A lab behind a fold: the fold gives the frame. */
+.labfold .lab{border:0;padding:0;margin:var(--sp3) 0 var(--sp2);background:none}
 .srcs{columns:2 300px;font-size:17px}
 .srcs li{margin:0 0 var(--sp2);break-inside:avoid}
 .lab{background:var(--surface);border:2px solid var(--accent);padding:var(--sp4) var(--sp5);margin:var(--sp4) 0}
@@ -232,6 +229,7 @@ article{min-width:0}
 .chips button:hover{border-color:var(--accent)}
 .chips button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
 .lab-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:var(--sp3) var(--sp5);margin:12px 0}
+@media (min-width:601px){.lab-form .lab-form{row-gap:var(--sp4)}}
 .lab-field{border:0;padding:0;margin:0;min-width:0}
 .lab-field legend{font-size:16px;font-weight:700;color:var(--muted);padding:0;margin-bottom:4px}
 .seg{display:flex;flex-wrap:wrap;gap:4px}
@@ -249,7 +247,7 @@ article{min-width:0}
 .tasks.ok .seg input:checked+span{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}.tasks.bad .seg input:checked+span{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 /* A colour key in a sentence, in the figure's own fills. */
 .key{display:inline-block;width:1.1em;height:.9em;vertical-align:-.05em;border:1.5px solid}
-.key.acc{background:var(--fig-acc);border-color:var(--accent)}.key.warn{background:var(--warn-soft);border-color:var(--warn)}
+.key.acc{background:var(--fig-acc);border-color:var(--accent)}.key.warn{background:var(--warn-soft);border-color:var(--warn)}.key.soft{background:var(--surface2);border-color:var(--muted)}
 /* Narrow screens: while dragging a slider the first verdict stays pinned to the bottom of the screen, inside its lab only.
    Off while reading aloud (the player sits there) and on paper. */
 @media screen and (min-width:601px) and (max-width:900px){body:not(.reading) .lab:has(.lab-slider) .lab-say:not(.lab-say ~ .lab-say){position:sticky;bottom:8px;z-index:2;max-height:30vh;overflow:auto;border:0;border-top:2px solid var(--accent)}body:not(.reading) .lab:has(.lab-slider) .lab-say+:is(.lab-calc,.lab-tip){border-left:0}}
@@ -262,7 +260,8 @@ article{min-width:0}
     &>:is(h3,h3+p){order:0}
     &>:is(.tblhint,.lab-viz,.lab-viz+p.muted:not(.lab-note)){order:1}
     &>:is(.lab-slider,.chips,.lab-form,.lab-task,.lab-err){order:2}
-    &>:is(.lab-say,.rank,.topics){order:3}}
+    &>:is(.lab-say,.rank,.topics){order:3}
+    &[data-lab="s2-21-battery"]>.lab-say{order:1}}
 }
 /* Until a lab's script draws it: a short placeholder (site.js says so if the script never arrives). */
 .lab-wait{color:var(--muted);margin:0}
@@ -289,7 +288,16 @@ article{min-width:0}
 .task{display:flex;gap:8px;align-items:baseline;padding:3px 0}
 .task span:nth-child(2){flex:1;text-wrap:pretty}
 .task.done .mark{color:var(--ok);font-weight:800}
-@media (max-width:600px){.task{flex-wrap:wrap}.task span:nth-child(2){flex-basis:calc(100% - 2em)}.task .linkbtn{padding:8px 4px}.task [data-show]{margin-left:auto}}
+.task .res:not(:empty){display:block}
+@media (max-width:600px){.task{flex-wrap:wrap}.task span:nth-child(2){flex-basis:calc(100% - 2em)}.task .linkbtn{padding:8px 4px}.task [data-show]{margin-left:auto}
+  .task .mark{flex:none;width:1em}.task .seg{margin-left:calc(1em + 8px)}
+  [data-lab="s2-13-replay"] .tblwrap.wide :is(th,td){min-width:6em}
+  [data-lab="s1-23-model"] .tblwrap.wide :is(th,td){min-width:0}}
+@media screen and (min-width:601px){
+  [data-lab="s1-23-model"] .tblwrap.wide :is(th,td){padding-inline:8px}
+  [data-lab="s1-23-model"] .tblwrap.wide :is(th,td):first-child{min-width:0}
+  [data-lab="s1-23-model"] .rank li{grid-template-columns:52px 80px minmax(0,1fr)}
+}
 .linkbtn{border:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:3px;padding:4px 2px;min-height:32px;font-size:16px;white-space:nowrap}
 .guess{background:var(--accent-soft);padding:12px 16px;margin:var(--sp3) 0}
 .lanes{margin:var(--sp3) 0;font-size:16px;max-width:680px}
@@ -311,18 +319,15 @@ article{min-width:0}
 .chead .sub{font-size:21px;color:var(--muted);margin:0}
 .chead .meta{display:flex;gap:var(--sp3);align-items:center;flex-wrap:wrap;margin-bottom:4px;font-size:17px;color:var(--muted)}
 .chead .meta [data-read-all]{margin-left:auto}
-.chead>p:not(.sub){margin:var(--sp2) 0 0}
 .learn{border:0;background:none;padding:0;margin:var(--sp4) 0}
 .learn h2{font-size:17px;margin:0;color:var(--muted)}
 .learn ul{margin:4px 0 0}
 .learn li{line-height:1.6}
-.prereq{border-left:4px solid var(--subj);padding:2px 0 2px 16px;margin:var(--sp4) 0}
-.prereq b.lb{display:block;color:var(--subj)}
-/* Shown only from 901px up; phones and tablets fold it (site.js keeps details[data-wide] open at 901px and up). */
+.prereq{margin:var(--sp4) 0}
 .more.bridge{font-size:17px;color:var(--muted);border:0;background:none;padding:0;margin:var(--sp4) 0}
 .bridge>summary{color:var(--muted)}
 .bridge>p{margin:var(--sp1) 0 0}
-/* A whole end-of-chapter section that folds on phones and tablets: its heading is the summary. */
+/* A whole end-of-chapter section that folds: its heading is the summary. A link to the section opens it (site.js). */
 .more.fold{border:0;background:none;padding:0;margin:0}
 .fold>summary{display:flex;align-items:center;gap:0;min-height:44px;list-style:none;padding:0;text-indent:0;color:var(--text)}
 .fold>summary::-webkit-details-marker{display:none}
@@ -333,23 +338,30 @@ article{min-width:0}
 .fold>summary>h2 .txt{flex:1;min-width:0}
 /* The read-aloud button cannot sit inside a summary (a control inside a control), so it sits beside it, on the heading row. */
 .hasfold{position:relative}
-.hasfold>.say{position:absolute;right:0;top:calc(var(--sp5) + 22px);transform:translateY(-50%);z-index:1}
+.hasfold>.say{position:absolute;right:-13px;top:calc(var(--sp5) + 22px);transform:translateY(-50%);z-index:1}
 .hasfold>.fold>summary{padding-right:5em}
 @media (max-width:900px){.bridge>summary{padding-block:var(--sp2)}}
 article section{padding-block:24px 0;border-top:1px solid var(--line);margin-top:24px}
 article section.first{border-top:0;margin-top:0}
 article section>h2{display:flex;gap:12px;align-items:baseline}
 article section>h2 .txt{flex:1;min-width:0}
-.say{flex:none;border:1px solid var(--ctl-line);background:none;border-radius:var(--r);padding:3px 12px;font-size:17px;font-weight:500;color:var(--muted);line-height:1.8}
-.say:hover{border-color:var(--accent);color:var(--accent)}
+/* One per section, so it stays quiet: words only, a frame when the pointer or the keyboard is on it. */
+.say{flex:none;border:1px solid transparent;background:none;border-radius:var(--r);padding:3px 12px;font-size:17px;font-weight:500;color:var(--muted);line-height:1.8}
+/* Its words line up with the column's right edge; the frame, when it shows, reaches past it. */
+article section>h2 .say{margin-right:-13px}
+.say:is(:hover,:focus-visible){border-color:var(--accent);color:var(--accent)}
 .tblwrap{overflow-x:auto;margin:var(--sp4) 0}
 table{border-collapse:collapse;width:100%;font-size:17px;background:var(--surface)}
 th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top;line-height:1.6}
 thead th{background:var(--surface2)}
 tbody th{font-weight:700;background:var(--surface)}
 th.nw,td.nw{white-space:nowrap}
+.ch{text-decoration:none}
+.ch .tag{margin-right:.45em}
+.ch .nm{text-decoration:underline;text-underline-offset:3px}
 /* Short fact tables: the label column takes only what its words need. */
 .tblwrap.facts tbody th:first-child{white-space:nowrap;width:1%}
+@media (max-width:400px){.tblwrap.facts :is(th,td){padding-inline:6px}}
 .pmap .pill{display:inline-block;font-size:16px;line-height:1.3;padding:0 .4em;border:1px solid var(--warn);color:var(--text);background:var(--warn-soft);white-space:nowrap}
 .pmap td a{display:inline-block}
 @media (max-width:600px){
@@ -359,7 +371,8 @@ th.nw,td.nw{white-space:nowrap}
   .tblwrap.wide tr>:first-child{border-left-width:1px}
   .tblwrap.wide thead th{border-top-width:1px}
   .tblwrap.wide tbody th,.tblwrap.wide thead th:first-child{position:sticky;left:0;z-index:1}
-  /* Three columns or fewer: each row becomes a short block, the column name in grey above each value, rows split by lines only. */
+  /* Every table except .wide and .facts: each row becomes a short block, the column name in the accent colour leading its value on the same line
+     (a line of its own for every cell made long tables twice as tall). */
   .tblwrap:not(.wide):not(.facts) :is(table,tbody,tr,th,td){display:block;width:auto}
   .tblwrap:not(.wide):not(.facts) thead{display:none}
   .tblwrap:not(.wide):not(.facts) table{background:none}
@@ -367,20 +380,17 @@ th.nw,td.nw{white-space:nowrap}
   .tblwrap:not(.wide):not(.facts) tr:last-child{border-bottom:1px solid var(--line)}
   .tblwrap:not(.wide):not(.facts) :is(th,td){border:0;padding:0;background:none;font-size:17px;line-height:1.6}
   .tblwrap:not(.wide):not(.facts) tbody th{font-weight:700;margin-bottom:var(--sp1)}
-  .tblwrap:not(.wide):not(.facts) td+td{margin-top:var(--sp2)}
-  .tblwrap:not(.wide):not(.facts) td::before{content:attr(data-h);display:block;font-size:16px;font-weight:700;color:var(--muted)}
+  .tblwrap:not(.wide):not(.facts) td+td{margin-top:var(--sp1)}
+  .tblwrap:not(.wide):not(.facts) td::before{content:attr(data-h);margin-right:.7em;font-size:16px;font-weight:700;color:var(--accent)}
 }
 .tblhint{margin:var(--sp3) 0 var(--sp1)}
 .dg>.tblhint{margin:0 0 var(--sp1)}
 .tblhint:not([hidden])+:is(.tblwrap,.lab-viz){margin-top:0}
-.vid{margin:12px 0}
-.vid summary{cursor:pointer;color:var(--accent);font-weight:700}
 /* Wrapped summary lines start under the text, not under the arrow. */
-.fl summary,.pr summary,.more summary,.vid summary{padding-left:1.05em;text-indent:-1.05em}
+.fl summary,.pr summary,.more summary{padding-left:1.05em;text-indent:-1.05em}
 summary::marker{color:var(--muted)}
-/* Touch screens: one-line fold labels (易混淆, 看動畫, 先想一想 ...) get a 44px tap row. */
-@media (max-width:900px),(pointer:coarse){:is(.fl,.pr,.more:not(.fold,.bridge),.vid)>summary{padding-block:6px;min-height:44px;align-content:center}}
-.vid video{width:100%;max-width:760px;aspect-ratio:16/9;display:block;background:var(--band);margin-top:8px}
+/* Touch screens: one-line fold labels (易混淆, 先想一想 ...) get a 44px tap row. */
+@media (max-width:900px),(pointer:coarse){:is(.fl,.pr,.more:not(.fold,.bridge))>summary{padding-block:6px;min-height:44px;align-content:center}}
 
 /* diagrams */
 .dg{margin:var(--sp4) 0;cursor:zoom-in;background:var(--surface);border:1px solid var(--line);padding:12px}
@@ -390,9 +400,14 @@ summary::marker{color:var(--muted)}
 .stepfig svg,.loop svg{cursor:zoom-in}
 .lp-tog{display:flex;width:fit-content;margin:var(--sp3) auto 0;padding:4px 14px;font-size:16px}
 .loop:not(.anim) .lp-move,.loop.anim .lp-still{display:none}
+/* Stopped means stopped: otherwise it runs on unseen and a replay starts in the middle. */
+.loop:not(.anim) .lp-move,.loop:not(.anim) .lp-move *{animation:none!important}
 .loop.anim:not(.run) .lp-move,.loop.anim:not(.run) .lp-move *{animation-play-state:paused!important}
 .stepfig [data-s]{opacity:0;visibility:hidden;transition:opacity .25s}
 .stepfig[data-cur="1"] [data-s~="1"],.stepfig[data-cur="2"] [data-s~="2"],.stepfig[data-cur="3"] [data-s~="3"],.stepfig[data-cur="4"] [data-s~="4"],.stepfig[data-cur="5"] [data-s~="5"],.stepfig[data-cur="6"] [data-s~="6"],.stepfig[data-cur="7"] [data-s~="7"],.stepfig[data-cur="8"] [data-s~="8"]{opacity:1;visibility:visible}
+/* The same object going to a new place at the next step moves there; the figure's own style says where (.st- names, see SPEC). */
+.stepfig.mv [class*="st-"]{transition:transform .6s cubic-bezier(.3,0,.2,1)}
+.stepfig.mv [data-s][class*="st-"]{transition:transform .6s cubic-bezier(.3,0,.2,1),opacity .25s}
 .stepctl{display:flex;align-items:center;justify-content:center;gap:var(--sp3);margin-top:var(--sp3)}
 .stepctl .btn{padding:4px 14px;font-size:16px}
 .stepn{font-family:var(--mono);color:var(--muted);min-width:4.5em;text-align:center}
@@ -400,31 +415,31 @@ summary::marker{color:var(--muted)}
 .stepfig.js .stepcap{list-style:none;padding:0;min-height:4.8em;text-align:left;text-wrap:pretty}
 .stepfig.js .stepcap li:not(.on){display:none}
 .stepfig figcaption{margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}
-:is(.dg,.lab-viz) .box{fill:var(--surface);stroke:var(--muted);stroke-width:1.2}
-:is(.dg,.lab-viz) .acc{fill:var(--fig-acc);stroke:var(--accent);stroke-width:2}
-:is(.dg,.lab-viz) .ok{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5}
-:is(.dg,.lab-viz) .bad{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
-:is(.dg,.lab-viz) .warn{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
-:is(.dg,.lab-viz) .soft{fill:var(--surface2);stroke:none}
-:is(.dg,.lab-viz) .ln{stroke:var(--muted);stroke-width:1.5;fill:none}
-:is(.dg,.lab-viz) .la{stroke:var(--accent);stroke-width:2.5;fill:none}
-:is(.dg,.lab-viz) .dash{stroke-dasharray:6 4}
-:is(.dg,.lab-viz) .mk{fill:var(--accent)}
-:is(.dg,.lab-viz) text{fill:var(--text);font-size:16px}
-:is(.dg,.lab-viz) .tb{font-weight:700}
-:is(.dg,.lab-viz) .ts{font-size:15px;fill:var(--muted)}
-:is(.dg,.lab-viz) .th{font-size:18px;font-weight:700}
-:is(.dg,.lab-viz) .tc{text-anchor:middle}
-:is(.dg,.lab-viz) .ta{fill:var(--accent)}
-/* A second hue in a figure, only to tell two things apart (amber), mark a fault (red) or tint an area: fw/fr/fm text and arrowheads, sw/sr lines, fa/fah area, w25 a thick line. */
-:is(.dg,.lab-viz) .fw{fill:var(--warn)}
-:is(.dg,.lab-viz) .fr{fill:var(--bad)}
-:is(.dg,.lab-viz) .fm{fill:var(--muted)}
-:is(.dg,.lab-viz) .sw{stroke:var(--warn)}
-:is(.dg,.lab-viz) .sr{stroke:var(--bad)}
-:is(.dg,.lab-viz) .w25{stroke-width:2.5}
-:is(.dg,.lab-viz) .fa{fill:var(--fig-acc)}
-:is(.dg,.lab-viz) .fah{fill:var(--fig-acc);opacity:.5}
+:is(.dg,.lab-viz,.scene) .box{fill:var(--surface);stroke:var(--muted);stroke-width:1.2}
+:is(.dg,.lab-viz,.scene) .acc{fill:var(--fig-acc);stroke:var(--accent);stroke-width:2}
+:is(.dg,.lab-viz,.scene) .ok{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5}
+:is(.dg,.lab-viz,.scene) .bad{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+:is(.dg,.lab-viz,.scene) .warn{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+:is(.dg,.lab-viz,.scene) .soft{fill:var(--surface2);stroke:none}
+:is(.dg,.lab-viz,.scene) .ln{stroke:var(--muted);stroke-width:1.5;fill:none}
+:is(.dg,.lab-viz,.scene) .la{stroke:var(--accent);stroke-width:2.5;fill:none}
+:is(.dg,.lab-viz,.scene) .dash{stroke-dasharray:6 4}
+:is(.dg,.lab-viz,.scene) .mk{fill:var(--accent)}
+:is(.dg,.lab-viz,.scene) text{fill:var(--text);font-size:16px}
+:is(.dg,.lab-viz,.scene) .tb{font-weight:700}
+:is(.dg,.lab-viz,.scene) .ts{font-size:15px;fill:var(--muted)}
+:is(.dg,.lab-viz,.scene) .th{font-size:18px;font-weight:700}
+:is(.dg,.lab-viz,.scene) .tc{text-anchor:middle}
+:is(.dg,.lab-viz,.scene) .ta{fill:var(--accent)}
+/* A second hue in a figure, only to mark waiting or caution (amber), a fault (red) or to tint an area: fw/fr/fm text and arrowheads, sw/sr lines, fa/fah area, w25 a thick line. */
+:is(.dg,.lab-viz,.scene) .fw{fill:var(--warn)}
+:is(.dg,.lab-viz,.scene) .fr{fill:var(--bad)}
+:is(.dg,.lab-viz,.scene) .fm{fill:var(--muted)}
+:is(.dg,.lab-viz,.scene) .sw{stroke:var(--warn)}
+:is(.dg,.lab-viz,.scene) .sr{stroke:var(--bad)}
+:is(.dg,.lab-viz,.scene) .w25{stroke-width:2.5}
+:is(.dg,.lab-viz,.scene) .fa{fill:var(--fig-acc)}
+:is(.dg,.lab-viz,.scene) .fah{fill:var(--fig-acc);opacity:.5}
 .zoom{position:fixed;inset:0;z-index:50;background:rgba(5,12,18,.8);display:grid;place-items:center;padding:16px;cursor:zoom-out}
 .zoom .dg{width:min(1180px,100%);max-height:100%;overflow:auto;margin:0;cursor:default}
 .zoom .dg svg{max-width:none}
@@ -432,11 +447,10 @@ summary::marker{color:var(--muted)}
 @media (min-width:601px){.zoom .dg svg{width:auto;max-width:100%;max-height:calc(100dvh - 260px);margin-inline:auto}}
 .zoom .dgs{overflow:visible}
 .zoom .zx{position:fixed;top:var(--sp2);right:var(--sp2)}
-/* A 放大 button per figure for keyboards: shown on focus, and with a mouse while over the figure. */
+/* A 放大 button per figure for keyboards, shown on focus only: with a mouse a click on the figure zooms, and a button would cover its corner. */
 .dg{position:relative}
-.zbtn{position:absolute;top:var(--sp1);right:var(--sp1);z-index:1;min-height:36px;padding:2px 12px;font-size:16px;background:var(--surface);color:var(--text);opacity:0}
+.zbtn{border-color:var(--ctl-line);position:absolute;top:var(--sp1);right:var(--sp1);z-index:1;min-height:36px;padding:2px 12px;font-size:16px;background:var(--surface);color:var(--text);opacity:0}
 .zbtn:focus,.zbtn:focus-visible{opacity:1}
-@media (hover:hover){.dg:hover>.zbtn{opacity:1}}
 @media (max-width:600px){
   /* The picture runs almost edge to edge; caption, step buttons, step text and hints keep the body text's left edge. */
   :is(article,.gloss) .dg{margin-inline:calc(-1 * var(--gut));border-inline:0;padding:8px var(--gut)}
@@ -468,7 +482,7 @@ summary::marker{color:var(--muted)}
   .refgrid .dg.has-m .v-d{display:none}
   .refgrid .dg.has-m .v-m{display:block;width:100%;min-width:0;max-width:396px;margin:0 auto}
 }}
-@media screen and (max-width:600px){.ref .refgrid .dg.has-m{margin-inline:-15px}}
+@media screen and (max-width:600px){.ref .refgrid .dg.has-m{margin-inline:-15px}.ref .refgrid .dg.has-m figcaption{padding-inline:15px}}
 
 /* boxes */
 .keys,.pits{padding:var(--sp3) var(--sp5);margin:var(--sp4) 0;border-left:4px solid}
@@ -489,7 +503,9 @@ summary::marker{color:var(--muted)}
 .opt.correct .mk{color:var(--ok)}.opt.wrong .mk{color:var(--bad)}
 .opt[disabled]{cursor:default}
 .why{padding:8px 12px;background:var(--surface2);margin-top:8px}
-.why.ok{background:var(--ok-soft)}.why.bad{background:var(--bad-soft)}
+/* The verdict colours the option and this title; the explanation itself is read on a plain ground. */
+.why.ok,.why.bad{background:var(--surface);border:1px solid var(--line)}
+.why.ok>b{color:var(--ok)}.why.bad>b{color:var(--bad)}
 /* Practice explanations: a short note under each option once answered, a clue line, and a row of links. */
 /* With a note the option becomes a grid: letter | text | mark, and the note runs under text and mark at full width. */
 .opt.hasw{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px}
@@ -510,20 +526,21 @@ summary::marker{color:var(--muted)}
 .zoom .qfig{width:min(760px,100%)}
 .zoom .qfig svg{width:100%}
 .zoom .qfig::after{content:none}
-@media (max-width:600px){.why .qfig{margin-inline:calc(-1 * var(--sp3));width:calc(100% + 2 * var(--sp3));max-width:none}}
+@media (max-width:600px){.why .qfig{margin-inline:calc(-1 * var(--sp3));width:calc(100% + 2 * var(--sp3));max-width:none}.why .qfig figcaption{padding-inline:var(--sp3)}}
 .fl{border-top:1px solid var(--line);padding:8px 0;margin:0}
 .fl summary{cursor:pointer}
 .fl p{margin:4px 0 0;color:var(--accent);font-weight:500}
 .flgrid{columns:2 340px;column-gap:30px}
+.drill{margin:var(--sp4) 0 0}
 .flgrid .fl{break-inside:avoid}
 .termgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--sp1) var(--sp5);font-size:17px}
 .termgrid p{margin:4px 0;line-height:1.6}
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
-.pager a:not(.px){padding:12px 16px;border:1px solid var(--ctl-line);background:var(--surface);text-decoration:none;color:var(--text);min-width:0;font-weight:700}
-.pager a:not(.px):hover{border-color:var(--accent)}
+.pager a{padding:12px 16px;border:1px solid var(--ctl-line);background:var(--surface);text-decoration:none;color:var(--text);min-width:0;font-weight:700}
+.pager a:hover{border-color:var(--accent)}
 .pager a.nx{text-align:right;grid-column:2}
+.pager a.nx:only-child{grid-column:1/-1}
 .pager a{text-wrap:balance}
-.pager a.px{grid-column:1/-1;justify-self:center}
 .pager small{display:block;color:var(--muted);font-weight:400;font-size:17px}
 #keypoints>p.small{margin:0}
 
@@ -540,10 +557,15 @@ summary::marker{color:var(--muted)}
 .formgrid label{display:flex;flex-direction:column;font-size:16px;color:var(--muted);gap:var(--sp1);min-width:0}
 .formgrid select,.formgrid input{background:var(--surface);border:1px solid var(--ctl-line);border-radius:var(--r);padding:8px 10px;font-size:17px;color:var(--text);max-width:100%;height:44px}
 #fAvail{margin:8px 0 0}
+.fmode{border:0;padding:0;margin:0;min-width:0;flex-basis:100%}
+.fmode legend{padding:0;font-size:16px;color:var(--muted);margin-bottom:var(--sp1)}
+.fmode .seg label{flex-direction:row;color:var(--text)}
+.fmode .seg input{height:100%;max-width:none;padding:0}
+.fmode .seg span{min-height:44px}
 @media (max-width:600px){
   .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;grid-auto-flow:row dense}
   .formgrid select,.formgrid input{width:100%}
-  #quizSetup label[for="fSubject"],#quizSetup label[for="fChapter"],#quizSetup label[for="fMode"],.formgrid .btn{grid-column:1/-1}
+  #quizSetup label[for="fSubject"],#quizSetup label[for="fChapter"],.fmode,.formgrid .btn{grid-column:1/-1}
   .formgrid .btn{justify-content:center}
   .gloss .formgrid label[for="gq"],.gloss .gview{grid-column:1/-1}
   .gloss .gview{flex-wrap:nowrap}
@@ -563,7 +585,7 @@ summary::marker{color:var(--muted)}
   #quizSetup{background:none;border:0;padding:0}
   #quizSetup .formgrid{display:contents}
   #quizSetup .qmain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp3) var(--sp4)}
-  #quizSetup .qmain label[for="fMode"]{grid-column:1/-1}
+  .fmode{grid-column:1/-1}
   #quizSetup select{width:100%}
   #quizSetup .qside,.qside{position:sticky;top:calc(var(--hdr) + var(--sp4));display:flex;flex-direction:column;gap:var(--sp3);max-height:calc(100vh - var(--hdr) - var(--sp6));border-left:1px solid var(--line);padding-left:var(--sp5)}
   .qside>.btn,.qact .btn{width:100%;justify-content:center}
@@ -575,6 +597,7 @@ summary::marker{color:var(--muted)}
   .quiz.two .qx{grid-column:1/-1;grid-row:2;margin:0}
   .quiz.two .qx:empty{display:none}
   .quiz.two .bar{margin:0}
+  .quiz.two #qEnd{margin-top:var(--sp2)}
   /* A long timed run scrolls its number grid inside the column, so the end button stays on screen; the padding keeps focus rings visible. */
   .quiz.two .grid{margin:0 calc(-1 * var(--sp2));padding:var(--sp2);overflow:auto;min-height:0;flex:0 1 auto}
   /* Long explanations push the buttons below the fold; keep 上一題／下一題 in reach. */
@@ -582,9 +605,11 @@ summary::marker{color:var(--muted)}
   .quiz.res{max-width:760px}
 }
 @media screen and (min-width:901px) and (hover:hover) and (pointer:fine){.keyhint{display:block;font-size:16px;color:var(--muted);margin:0}}
-/* Results: the buttons again under the review list; a right answer folds to its number, a mark and the stem (open from 901px). */
+/* Results: the buttons again under the review list; a right answer folds to its number, a mark and the stem. */
 .qacts{margin-top:var(--sp4)}
 .ex.okq>summary{cursor:pointer;min-height:44px;line-height:1.6}
+/* A wrong one in learn mode shows the reader's pick and the answer; the other two wait here. */
+.more.others{border:0;padding:0;background:none;margin:0 0 var(--sp2)}
 /* Review cards, right or wrong, open with one header line: number, chapter code and name, then the verdict on the right. */
 .qcap{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--sp3);font-size:16px;color:var(--muted);margin:0}
 .qcap .qv{margin-left:auto;font-weight:700;color:var(--bad)}
@@ -661,12 +686,15 @@ summary::marker{color:var(--muted)}
 .formula{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(360px,calc((100% - var(--sp6)) / 2))),1fr));gap:var(--sp5) var(--sp6);align-items:start;margin-bottom:var(--sp6)}
 .formula+h3{margin-top:0}
 .fm{border-top:1px solid var(--line);padding-top:var(--sp3)}
-.fm h4{margin:0 0 var(--sp2);font-size:19px;font-weight:700;line-height:1.45}
+.fm h4{margin:0 0 var(--sp2);font-size:18px;font-weight:700;line-height:1.45}
 .fm h4 .tag{font-size:inherit;text-decoration:none;margin-right:var(--sp1)}
 .fm p{margin:0}
 .fx{margin:0 0 var(--sp3)}
-.fx p{font-size:19px;line-height:1.6}
-.fx p+p{margin-top:var(--sp1)}
+.fx p{font-size:22px;line-height:1.5}
+.fx p+p{margin-top:var(--sp3)}
+.frac{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.4;margin-inline:2px}
+.frac>:first-child{border-bottom:1.5px solid;padding:0 6px 1px}
+.frac>:last-child{padding:1px 6px 0}
 .feg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp3);font-size:17px;line-height:1.6}
 .feg .lb{color:var(--muted);font-size:16px;line-height:calc(17px * 1.6)}
 .feg p+p{margin-top:var(--sp1)}
@@ -680,7 +708,7 @@ summary::marker{color:var(--muted)}
   .ref .refgrid ul,.gdiff ul{font-size:16px;line-height:1.6}
   .gdiff li{padding-left:2.8em}
   .rtabs a{flex:1 1 0;min-width:0;padding-inline:var(--sp2)}
-  .fx p{font-size:18px}
+  .fx p{font-size:20px}
 }
 .glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:0 var(--sp6)}
 .gitem{padding:var(--sp3) 0 var(--sp4);border-top:1px solid var(--line);line-height:1.5}
@@ -737,7 +765,7 @@ summary::marker{color:var(--muted)}
 .conf.wide{grid-column:1/-1}
 .conf h3{margin:0 0 8px;font-size:20px}
 .conf .cg{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--sp3);line-height:1.5}
-.conf .cg b{display:block}
+.conf .cg b{display:block;font-size:20px;line-height:1.4}
 .conf .cg span{color:var(--muted);font-size:16px}
 .conf .tip{margin:8px 0 4px;font-size:16px}
 @media (max-width:600px){.conf .cg{grid-template-columns:1fr 1fr}}
@@ -803,7 +831,7 @@ body.reading #reader{display:block}
 :is(.nav,.side,.toc,.gchips,.tocmenu .in) a:focus-visible{outline-offset:-3px}
 /* Figures and labs that follow one another get a little more room, so one picture is not read as part of the next. */
 :is(.dg,.lab)+:is(.dg,.lab){margin-top:var(--sp5)}
-@media (min-width:901px){.tblwrap:not(.facts) tbody :is(th,td):first-child{min-width:5em}}
+@media (min-width:901px){.tblwrap:not(.facts) tbody :is(th,td):first-child{min-width:calc(4em + 24px)}}
 /* Windows high contrast: states drawn only with fills or shadows get a system colour or an outline. */
 @media (forced-colors:active){.bar{border:1px solid ButtonText}.bar i{forced-color-adjust:none;background:Highlight}:is(.seg input:checked+span,.tasks .seg input:checked+span,[aria-pressed="true"],.grid button.ans){forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}[aria-pressed="true"] .k{color:inherit}.grid button.cur{outline:3px solid Highlight;outline-offset:-4px}.grid button.ans.cur{outline-color:HighlightText}}
 @media (max-width:600px){
@@ -813,7 +841,7 @@ body.reading #reader{display:block}
   .chead .sub{font-size:19px}
   .lab{margin-inline:calc(-1 * var(--gut));border-inline:0;padding:12px var(--gut)}
   .keys,.pits,.ex{padding-inline:var(--sp4)}
-  .case,.prereq,.chead{margin-inline:calc(-1 * var(--gut));padding-inline:var(--gut)}
+  .case,.chead{margin-inline:calc(-1 * var(--gut));padding-inline:var(--gut)}
   .learn{margin-block:var(--sp3)}
   .learn li{margin-block:var(--sp1)}
   .qtext{font-size:20px}
@@ -831,6 +859,9 @@ body.reading #reader{display:block}
 @media print{
   .skip,.top,footer.site,.side,.toc,.sidemenu,#reader,.say,.noprint,.glpop,.zoom,.stepctl,.loop .lp-move{display:none!important}
   .loop .lp-still{display:inline!important}
+  /* A step figure prints its most telling step (site.js) with every step's sentence under it. */
+  .stepfig.js .stepcap{list-style:decimal;padding-left:1.4em;min-height:0}.stepfig.js .stepcap li{display:list-item!important}
+  .stepcap,.dg figcaption{font-size:inherit}
   .gl{text-decoration:none}
   /* Paper: light tokens in both themes (the dark ones are screen only), white page, and the chapter head as plain dark text. */
   :root{--bg:#fff;--surface:#fff;--band:#fff;--band-ink:#000;--band-muted:#3A474C;--band-accent:#1F5867}
@@ -850,12 +881,13 @@ body.reading #reader{display:block}
   /* The contents list is one column on phones (two columns under a height limit would push items into a sideways column). */
   .tocmenu .in{columns:auto}
   .gchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .gchips .n{display:inline;font:500 16px var(--sans)}
   .gchips::-webkit-scrollbar{display:none}
   /* Sliders sit closer, so the picture stays near while dragging the last ones. */
   .lab-form{gap:0 var(--sp5)}
   .lab-slider{margin:2px 0}
   /* Groups of choices: more room above a group's name than below it, so the name reads with its own buttons. */
-  .lab-field+.lab-field{margin-top:var(--sp3)}
+  .lab-field+.lab-field{margin-top:var(--sp4)}
   /* Answered options: the ✓／✕ mark sits on its own line above the option text instead of narrowing it. */
   .opt{flex-wrap:wrap}
   .opt .mk{order:-1;flex-basis:100%;margin:0 0 -4px calc(1.2em + 12px)}
@@ -881,8 +913,8 @@ body.reading #reader{display:block}
   .quiz.res>.rside>.tblwrap{flex:0 1 auto;min-height:0;overflow:auto}
   .quiz.res>.rside .row{flex-direction:column;align-items:stretch}
 }
-/* Phones, OEE lab: its bar chart is short, so the chart (not the verdict) stays pinned under the contents bar while the sliders are dragged. */
-@media screen and (max-width:600px){
-  body:not(.reading) .lab[data-lab="s2-23-oee"]>.lab-viz{position:sticky;top:46px;z-index:2;background:var(--surface)}
-  body:not(.reading) .lab[data-lab="s2-23-oee"] .lab-say:not(.lab-say ~ .lab-say){position:static;max-height:none;border-top:0}
+/* Phones: the picture (battery lab: the days it lasts) stays pinned under the contents bar while the sliders are dragged. */
+@media screen and (max-width:600px) and (min-height:640px){
+  body:not(.reading) .lab:is([data-lab="s2-23-oee"],[data-lab="s1-32-adc"])>.lab-viz,body:not(.reading) .lab[data-lab="s2-21-battery"]>.lab-say:not(.lab-tip){position:sticky;top:46px;z-index:2;background:var(--surface)}
+  body:not(.reading) .lab[data-lab="s2-21-battery"]>.lab-say:not(.lab-tip){background:var(--surface2)}
 }

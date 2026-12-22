@@ -251,7 +251,7 @@
       "w": [
         "舊表 Modbus、App 用 REST、上報 MQTT",
         "舊電表只有 Modbus，說不了 OPC UA",
-        "MTConnect 只針對工具機，且唯讀",
+        "MTConnect 為工具機而設，且唯讀",
         "系統與 App 串接用 REST，不是 Modbus"
       ],
       "tip": "先問設備支援什麼，再問要給誰用"

@@ -37,6 +37,13 @@
       return order[a.status] - order[b.status] || a.problems.length - b.problems.length || a.spare - b.spare || a.power - b.power;
     });
   }
+  // One line for conditions the reader picks: who is left, or, when nobody is, the trade-off behind it.
+  function summarizeWireless(ranked) {
+    const ok = ranked.filter(t => t.status === 'ok').map(t => t.name), maybe = ranked.filter(t => t.status === 'maybe').map(t => t.name);
+    if (ok.length) return '符合：' + ok.join('、') + '。' + (maybe.length ? '要留意：' + maybe.join('、') + '。' : '');
+    if (maybe.length) return '沒有完全符合的，可考慮：' + maybe.join('、') + '。';
+    return '沒有技術同時符合：又遠、又快、又省電通常不能全要。放寬一個條件再看看。';
+  }
 
   // ----- MQTT topic filter (MQTT 5.0 section 4.7) -----
   function checkFilter(filter) {
@@ -90,7 +97,7 @@
         add('out', 'PUBLISH', false, 'Broker 記下封包編號');
         add('in', 'PUBREC', true, '確認在途中遺失');
       }
-      add('out', fault ? 'PUBLISH（重送）' : 'PUBLISH', false, fault === 'ack' ? '編號已記錄，Broker 不會再轉一次' : 'Broker 記下封包編號');
+      add('out', fault !== 'none' ? 'PUBLISH（重送）' : 'PUBLISH', false, fault === 'ack' ? '編號已記錄，Broker 不會再轉一次' : 'Broker 記下封包編號');
       add('in', 'PUBREC');
       add('out', 'PUBREL');
       add('in', 'PUBCOMP', false, '交換完成');
@@ -99,7 +106,7 @@
     return {rows, delivered, packets: rows.length};
   }
 
-  const api = {TECHS, rankWireless, checkFilter, topicMatches, simulateQos};
+  const api = {TECHS, rankWireless, summarizeWireless, checkFilter, topicMatches, simulateQos};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document === 'undefined') return;
 
@@ -125,8 +132,8 @@
     }
     function draw() {
       $$('[data-p]', el).forEach((b, i) => b.setAttribute('aria-pressed', String(i === active)));
-      sayEl.textContent = say; sayEl.hidden = !say;
       const r = rankWireless(need), label = {ok: '符合', maybe: '要留意', no: '排除'};
+      sayEl.textContent = say || summarizeWireless(r);
       out.innerHTML = '<ul class="rank">' + r.map(t => '<li class="' + t.status + '"><span class="st">' + label[t.status] + '</span><b>' + esc(t.name) + '</b><span class="why">' + esc(t.problems.concat(t.cautions).join('、') || t.note) + '</span></li>').join('') + '</ul>';
     }
     $$('[data-p]', el).forEach(b => b.onclick = () => { const p = PRESETS[+b.dataset.p]; need = Object.assign({}, p.need); say = p.say; active = +b.dataset.p; drawForm(); draw();
@@ -144,7 +151,7 @@
       {q: '收所有車輛和冷藏庫的溫度，但不含冷凍櫃與 office', want: ['coldchain/truck7/temp', 'coldchain/truck9/temp', 'coldchain/room1/temp'], a: 'coldchain/+/temp'},
       {q: '收冷鏈底下的全部資料', want: TOPICS.slice(0, 5), a: 'coldchain/#'},
     ];
-    el.innerHTML = '<h3>實驗：寫一條訂閱條件</h3><p class="small">輸入訂閱條件，看 Broker 會轉哪些 Topic 給你。<code>+</code> 代表一層，<code>#</code> 代表以下全部。</p><label class="lab-input" for="t-filter">訂閱條件<input id="t-filter" type="text" spellcheck="false" autocomplete="off" value="coldchain/truck7/temp"></label><p class="lab-err" role="alert" hidden></p><ul class="topics"></ul><div class="tasks"><b>挑戰</b>' + TASKS.map((t, i) => '<div class="task" data-t="' + i + '"><span class="mark" aria-hidden="true">○</span><span>' + esc(t.q) + '</span><button type="button" class="linkbtn">看答案</button></div>').join('') + '</div>';
+    el.innerHTML = '<h3>實驗：寫一條訂閱條件</h3><p class="small">輸入訂閱條件，看 Broker 會轉哪些 Topic 給你。<code>+</code> 代表一層，<code>#</code> 代表以下全部。</p><label class="lab-input" for="t-filter">訂閱條件<input id="t-filter" type="text" spellcheck="false" autocomplete="off" value="coldchain/truck7/temp"></label><p class="lab-err" role="alert" hidden></p><ul class="topics"></ul><div class="tasks"><b>挑戰</b>' + TASKS.map((t, i) => '<div class="task" data-t="' + i + '"><span class="mark" style="visibility:hidden" aria-hidden="true">✓</span><span>' + esc(t.q) + '</span><button type="button" class="linkbtn">看答案</button></div>').join('') + '</div>';
     const input = el.querySelector('input'), err = el.querySelector('.lab-err'), list = el.querySelector('.topics');
     function draw() {
       const f = input.value.trim(), bad = checkFilter(f);
@@ -153,7 +160,7 @@
       $$('.task', el).forEach((d, i) => {
         const got = bad ? [] : TOPICS.filter(t => topicMatches(f, t));
         const done = got.length === TASKS[i].want.length && TASKS[i].want.every(t => got.includes(t));
-        d.classList.toggle('done', done); d.querySelector('.mark').textContent = done ? '✓' : '○';
+        d.classList.toggle('done', done); d.querySelector('.mark').style.visibility = done ? '' : 'hidden';
       });
     }
     input.oninput = draw;

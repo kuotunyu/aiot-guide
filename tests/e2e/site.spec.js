@@ -9,7 +9,7 @@ function watchErrors(page) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  page.on('requestfailed', r => { if (!r.url().endsWith('.mp4')) errors.push('failed ' + r.url()); });
+  page.on('requestfailed', r => errors.push('failed ' + r.url()));
   // blob: and data: stay inside the page (WebKit loads some in-page resources as blob: URLs); only real network hosts count.
   page.on('request', r => { const u = r.url(); if (!u.startsWith('http://127.0.0.1:8799') && !/^(blob|data):/.test(u)) errors.push('external ' + u); });
   return errors;
@@ -38,6 +38,8 @@ for (const id of CHAPTERS) {
     expect(n).toBeGreaterThan(0);
     for (let i = 0; i < n; i++) {
       const lab = labs.nth(i);
+      // A lab folded under its picture (labFold) is opened the way a reader would.
+      await lab.evaluate(el => { const d = el.closest('details'); if (d) d.open = true; });
       await expect(lab.locator('h3').first()).toBeVisible();
       // Walk the lab like a person: pick a visible control, re-query after each change.
       for (let step = 0; step < 40; step++) {
@@ -108,7 +110,7 @@ test('practice: wrong answers are not remembered between visits', async ({page})
 test('practice: timed mode hides answers until submitted', async ({page}) => {
   await page.goto('/practice.html');
   await page.selectOption('#fCount', '25');
-  await page.selectOption('#fMode', 'exam');
+  await page.check('input[name="fMode"][value="exam"]');
   await page.click('#qStart');
   await expect(page.locator('#timer')).toBeVisible();
   await page.locator('.opt').first().click();
@@ -153,7 +155,7 @@ test('practice: a one-chapter drill points back to the summary and on to the nex
 test('practice: wrong and unanswered are offered separately after a timed run', async ({page}) => {
   await page.goto('/practice.html');
   await page.selectOption('#fCount', '10');
-  await page.selectOption('#fMode', 'exam');
+  await page.check('input[name="fMode"][value="exam"]');
   await page.click('#qStart');
   const a = await page.evaluate(t => window.AIOT_QUESTIONS.find(x => x.q === t).a, await page.locator('.qtext').innerText());
   await page.locator(`.opt[data-k="${(a + 1) % 4}"]`).click();
@@ -219,8 +221,8 @@ test('home: chapter lists are reachable at once', async ({page}) => {
 });
 
 test('loop figure: plays on screen, shows the still picture when motion is reduced', async ({page}) => {
-  await page.goto('/s2-11.html#message-queue');
-  const f = page.locator('#message-queue figure.loop');
+  await page.goto('/s1-11.html#edge-ai');
+  const f = page.locator('#edge-ai figure.loop');
   await f.scrollIntoViewIfNeeded();
   await expect(f).toHaveClass(/anim/);
   await expect(f).toHaveClass(/run/);
@@ -230,18 +232,55 @@ test('loop figure: plays on screen, shows the still picture when motion is reduc
   await expect(f.locator('svg:visible .lp-move')).toBeHidden();
 });
 
+// Three rounds are enough to see it; after that a moving picture only pulls the eye away from the text.
+test('loop figures: each stops after three rounds on its still picture, and plays again on request', async ({page}) => {
+  for (const url of ['/s1-11.html', '/s1-22.html']) {
+    await page.goto(url);
+    const loops = page.locator('figure.loop');
+    for (let i = 0; i < await loops.count(); i++) {
+      const f = loops.nth(i), b = f.locator('.lp-tog');
+      await f.scrollIntoViewIfNeeded();
+      await expect(f).toHaveClass(/anim/);
+      const round = () => f.evaluate(x => { const m = [...x.querySelectorAll('[data-main]')].find(e => e.getClientRects().length); if (!m) return false; m.dispatchEvent(new AnimationEvent('animationiteration', {bubbles: true})); return true; });
+      expect(await round(), `${url} loop ${i} marks its main part with data-main`).toBe(true);
+      await round(); await round();
+      await expect(b).toHaveText('重播動畫');
+      await expect(f.locator('svg:visible .lp-still')).toBeVisible();
+      // Stopped, not just hidden: a replay has to begin at the beginning.
+      const running = () => f.evaluate(x => x.getAnimations({subtree: true}).length);
+      expect(await running()).toBe(0);
+      await b.click();
+      await expect(b).toHaveText('暫停動畫');
+      await expect(f.locator('svg:visible .lp-move')).toBeVisible();
+      expect(await f.evaluate(x => Math.max(...x.getAnimations({subtree: true}).filter(a => a.effect.target.closest('svg').getClientRects().length && a.effect.target.hasAttribute('data-main')).map(a => a.currentTime)))).toBeLessThan(1500);
+    }
+  }
+});
+
+test('step figures: the same readings move to their new place instead of being swapped', async ({page, isMobile}) => {
+  await page.goto('/s2-11.html');
+  const f = page.locator('#dedupe-and-order .stepfig'), dot = f.locator('svg:visible circle.warn');
+  await expect(dot).toHaveCount(1);
+  const x = () => dot.evaluate(c => c.getCTM().e);
+  expect(await x()).toBeLessThan(1);
+  await f.locator('[data-d="1"]').click();
+  await expect.poll(x).toBeGreaterThan(isMobile ? 60 : 120);
+  await f.locator('[data-d="-1"]').click();
+  await expect.poll(x).toBeLessThan(1);
+});
+
 test('step figure: starts at step 1 and walks forward and back', async ({page}) => {
   await page.goto('/s1-23.html');
   const f = page.locator('#network-layers .stepfig');
   await expect(f).toHaveAttribute('data-cur', '1');
-  await expect(f.locator('.stepn')).toHaveText('1 / 5');
+  await expect(f.locator('.stepn')).toHaveText('1 / 4');
   await f.locator('[data-d="1"]').click();
   await f.locator('[data-d="1"]').click();
   await expect(f).toHaveAttribute('data-cur', '3');
   await expect(f.locator('.stepcap li:visible')).toHaveCount(1);
-  await expect(f.locator('.stepcap li:visible')).toContainText('IP 標頭');
+  await expect(f.locator('.stepcap li:visible')).toContainText('路由器');
   await f.locator('[data-d="-1"]').click();
-  await expect(f.locator('.stepn')).toHaveText('2 / 5');
+  await expect(f.locator('.stepn')).toHaveText('2 / 4');
 });
 
 test('loop figure: a pause button shows the still picture; reduced motion hides the button', async ({page}) => {
@@ -250,7 +289,7 @@ test('loop figure: a pause button shows the still picture; reduced motion hides 
   await f.scrollIntoViewIfNeeded();
   await expect(b).toHaveText('暫停動畫');
   await b.click();
-  await expect(b).toHaveText('播放動畫');
+  await expect(b).toHaveText('重播動畫');
   await expect(f.locator('svg:visible .lp-still')).toBeVisible();
   await expect(f.locator('svg:visible .lp-move')).toBeHidden();
   await expect(page.locator('.zoom')).toHaveCount(0);
@@ -286,6 +325,21 @@ test('step figure: zooming keeps the current step, and its previous/next step th
   await expect(z.locator('.stepcap li:visible')).toHaveText(await f.locator('.stepcap li:visible').innerText());
   // The whole picture fits the screen: no scrolling inside the zoom.
   expect(await z.evaluate(d => d.scrollHeight <= d.clientHeight + 1)).toBe(true);
+});
+
+// On paper there is no 下一步: the figure prints the step that tells the whole story, with every step's sentence.
+test('print: a step figure shows its telling step and all its sentences, then returns to where the reader was', async ({page}) => {
+  await page.goto('/s2-13.html');
+  const f = page.locator('#transport-security .stepfig');
+  await f.locator('[data-d="1"]').click();
+  await expect(f).toHaveAttribute('data-cur', '2');
+  await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+  await page.emulateMedia({media: 'print'});
+  await expect(f).toHaveAttribute('data-cur', '4');
+  await expect(f.locator('.stepcap li:visible')).toHaveCount(4);
+  await page.emulateMedia({media: 'screen'});
+  await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+  await expect(f).toHaveAttribute('data-cur', '2');
 });
 
 // A figure with an upright phone drawing (svgm): phones show v-m at full width with no sideways scroll; desktops, zoom and print show the original v-d.
@@ -336,7 +390,7 @@ test('chapter on a phone: contents stay pinned under the header, name the sectio
   await sum.click();
   await expect(menu.locator('.in a.on')).toHaveCount(1);
   await expect(menu.locator('.in a').first()).toHaveAttribute('href', '#main');
-  await expect(menu.locator('.tmx a[href="index.html#map"]')).toHaveCount(1);
+  await expect(menu.locator('.tmx a[href="index.html#chapters"]')).toHaveCount(1);
   await menu.locator('.in a').nth(2).click();
   await expect(menu).not.toHaveAttribute('open', '');
   const id = await page.evaluate(() => location.hash.slice(1));
@@ -367,26 +421,21 @@ test('reader: reads a chapter and collapsed Q&A, can jump and stop', async ({pag
   await expect(page.locator('#reader')).toBeHidden();
 });
 
-// Phones and tablets fold the background note, terms and sources; wide screens show them. A jump to one opens it, and reading the chapter covers them either way.
-test('chapter: parts folded on small screens open from 901px, on a jump, and are read aloud', async ({page, isMobile}) => {
+// The background note, the keywords and the sources are folded at every width: a jump to one opens it, and reading the chapter still covers the keywords.
+test('chapter: folded parts start closed, open on a jump, and the keywords are read aloud', async ({page}) => {
   await page.addInitScript(() => { const S = window.speechSynthesis; if (S) { S.speak = () => {}; S.cancel = () => {}; } });
   await page.goto('/s1-22.html');
-  const folds = page.locator('details[data-wide]');
-  expect(await folds.count()).toBe(3);
-  expect(await folds.evaluateAll(ds => ds.map(d => d.open))).toEqual([!isMobile, !isMobile, !isMobile]);
+  const folds = page.locator('.bridge, details[data-fold]');
+  expect(await folds.evaluateAll(ds => ds.map(d => d.open))).toEqual([false, false, false]);
   await expect(page.locator('#terms summary')).toContainText(/本章關鍵字（\d+ 個）/);
   await page.click('[data-read-all]');
-  const segs = await page.locator('[data-seg]').count();
   expect(await page.locator('#terms .termgrid [data-seg]').count()).toBeGreaterThan(5);
   await page.click('#rdStop');
-  await page.setViewportSize({width: isMobile ? 1000 : 400, height: 800});
-  await page.click('[data-read-all]');
-  expect(await page.locator('[data-seg]').count()).toBe(segs);
-  await page.click('#rdStop');
-  await page.setViewportSize({width: 400, height: 800});
   await page.goto('/s1-21.html#terms');
-  await expect(page.locator('#terms details')).toHaveAttribute('open', '');
   await expect(page.locator('#terms .termgrid')).toBeVisible();
+  // The chapter ends with one solid button after the self-check, then the folded lists, then the way on.
+  await expect(page.locator('#check .drill .btn')).toHaveText(/^練習本章（\d+ 題）$/);
+  await expect(page.locator('.pager .btn')).toHaveCount(0);
 });
 
 test('theme: toggle survives reload', async ({page}) => {
@@ -461,7 +510,7 @@ test('practice: options name the right answer and the pick; unanswered is said i
   await expect(page.locator('.opt.correct .mk')).toHaveText('✓ 正解');
   await page.goto('/practice.html');
   await page.selectOption('#fCount', '10');
-  await page.selectOption('#fMode', 'exam');
+  await page.check('input[name="fMode"][value="exam"]');
   await page.click('#qStart');
   await page.click('#qSubmit');
   await page.click('#qSubmit');
@@ -493,7 +542,7 @@ test('theme: the button names the theme it switches to', async ({page}) => {
 test('timed grid: each number says its state, the current one is marked for screen readers', async ({page}) => {
   await page.goto('/practice.html');
   await page.selectOption('#fCount', '10');
-  await page.selectOption('#fMode', 'exam');
+  await page.check('input[name="fMode"][value="exam"]');
   await page.click('#qStart');
   await page.locator('.opt').first().click();
   await expect(page.locator('.grid button').first()).toHaveAttribute('aria-label', '第 1 題，已作答');
@@ -555,7 +604,7 @@ test('practice: a run in progress is still there after visiting a chapter and go
 
 test('practice: the timed run keeps its clock in view while scrolling', async ({page}) => {
   await page.goto('/practice.html');
-  await page.selectOption('#fMode', 'exam');
+  await page.check('input[name="fMode"][value="exam"]');
   await page.click('#qStart');
   await page.evaluate(() => scrollBy(0, 400));
   await expect(page.locator('#timer')).toBeInViewport();
@@ -632,7 +681,7 @@ test('practice: every question has option notes, a clue only when it has one; a 
   // Only the hash changes here, so load the page afresh for a new run.
   await page.goto('/practice.html#s2-23');
   await page.reload();
-  await page.selectOption('#fMode', 'exam');
+  await page.check('input[name="fMode"][value="exam"]');
   await page.click('#qStart');
   await page.click('#qSubmit');
   await page.click('#qSubmit');
@@ -668,7 +717,7 @@ test('practice: a question figure shows in the explanation, zooms, and shows in 
   await expect(page.locator('.zoom')).toHaveCount(0);
   await page.goto('/practice.html#s1-31');
   await page.reload();
-  await page.selectOption('#fMode', 'exam');
+  await page.check('input[name="fMode"][value="exam"]');
   await page.click('#qStart');
   await page.click('#qSubmit');
   await page.click('#qSubmit');
@@ -678,12 +727,12 @@ test('practice: a question figure shows in the explanation, zooms, and shows in 
 });
 
 test('practice: a looping question figure plays, and shows its still picture when motion is reduced', async ({page}) => {
-  // No question loops yet, so turn the sample figure into a loop as the page loads to exercise the mechanism.
+  // Turn the sample figure into a loop as the page loads to exercise the mechanism.
   await page.addInitScript(i => {
     let v;
     Object.defineProperty(window, 'AIOT_QUESTIONS', {configurable: true, get: () => v, set: x => {
       v = x; const q = x.find(y => y.id === i); q.loop = true;
-      q.fig = q.fig.replace(/<\/svg>$/, '<style>.lp-t{animation:lp-t 4s linear infinite}@keyframes lp-t{to{opacity:.3}}</style><g class="lp-move"><circle class="acc lp-t" cx="30" cy="70" r="8"/></g><g class="lp-still"><circle class="bad" cx="30" cy="70" r="8"/></g></svg>');
+      q.fig = q.fig.replace(/<\/svg>$/, '<style>.lp-t{animation:lp-t 4s linear infinite}@keyframes lp-t{to{opacity:.3}}</style><g class="lp-move"><circle data-main class="acc lp-t" cx="30" cy="70" r="8"/></g><g class="lp-still"><circle class="bad" cx="30" cy="70" r="8"/></g></svg>');
     }});
   }, FIGQ);
   await page.goto('/practice.html?q=' + FIGQ);
@@ -696,7 +745,7 @@ test('practice: a looping question figure plays, and shows its still picture whe
   await expect(f.locator('.lp-move')).toBeVisible();
   await expect(f.locator('.lp-still')).toBeHidden();
   await b.click();
-  await expect(b).toHaveText('播放動畫');
+  await expect(b).toHaveText('重播動畫');
   await expect(f.locator('.lp-still')).toBeVisible();
   await b.click();
   await expect(f.locator('.lp-move')).toBeVisible();
@@ -719,7 +768,7 @@ test('practice: from 901px setup and question share two columns; the end button 
   const cols = sel => page.locator(sel).evaluateAll(xs => xs.map(x => { const r = x.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width)]; }));
   const before = await cols('#quizSetup .qmain, #quizSetup .qside');
   await page.selectOption('#fCount', '10');
-  await page.selectOption('#fMode', 'exam');
+  await page.check('input[name="fMode"][value="exam"]');
   await page.click('#qStart');
   if (isMobile) {
     await expect(page.locator('.quiz.two')).toHaveCount(0);
@@ -749,7 +798,7 @@ test('practice: keys pick options and move between questions, but not while typi
   await page.keyboard.press('2');
   await expect(page.locator('.quiz')).toHaveCount(0);
   await page.selectOption('#fCount', '10');
-  await page.selectOption('#fMode', 'exam');
+  await page.check('input[name="fMode"][value="exam"]');
   await page.click('#qStart');
   await expect(page.locator('.opt').nth(2)).toHaveAttribute('aria-keyshortcuts', 'C 3');
   await page.keyboard.press('c');
@@ -769,7 +818,7 @@ test('practice: keys pick options and move between questions, but not while typi
   await expect(page.locator('.qhead span').first()).toContainText('第 2 /');
 });
 
-test('practice results: right answers fold below 901px, wrong ones stay open, the buttons repeat under the review', async ({page, isMobile}) => {
+test('practice results: right answers fold, a wrong one shows the pick and the answer, the buttons repeat under the review', async ({page}) => {
   await page.goto('/practice.html#s1-22');
   await page.selectOption('#fCount', '10');
   await page.click('#qStart');
@@ -779,9 +828,14 @@ test('practice results: right answers fold below 901px, wrong ones stay open, th
     await page.click('#qNext');
   }
   await page.click('#qEnd');
-  const ok = page.locator('details.okq[data-wide]');
+  const ok = page.locator('details.okq');
   await expect(ok).toHaveCount(2);
-  expect(await ok.evaluateAll(ds => ds.map(d => d.open))).toEqual([!isMobile, !isMobile]);
+  expect(await ok.evaluateAll(ds => ds.map(d => d.open))).toEqual([false, false]);
+  await expect(page.locator('.quiz.res > h2').last()).toHaveText('檢討：錯 1 題');
+  const miss = page.locator('div.ex');
+  await expect(miss.locator('.opt:visible')).toHaveCount(2);
+  await miss.locator('.others summary').click();
+  await expect(miss.locator('.opt:visible')).toHaveCount(4);
   await expect(ok.first().locator('summary')).toContainText('第 1 題');
   await expect(page.locator('div.ex .why.bad')).toHaveCount(1);
   const again = page.locator('.qacts [data-act]');
@@ -820,7 +874,8 @@ test('glossary and review: chapter jump list pinned on both layouts and marks th
       expect(box.y).toBeLessThan(120);
       expect(box.height).toBeLessThan(70);
       expect(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--chiph')))).toBeCloseTo(box.height, 0);
-      await expect(nav.locator('.n').first()).toBeHidden();
+      // One scrolling row has room for the chapter names beside the codes.
+      await expect(nav.locator('.n').first()).toBeVisible();
       if (url === '/glossary.html') {
         const h = await page.locator('#g-s2-12 h2').boundingBox();
         expect(h.y).toBeGreaterThanOrEqual(box.y + box.height - 1);
@@ -854,10 +909,8 @@ test('reading pages: exam and about keep a narrow column from the header\'s left
 // Chapters are listed in the reading order everywhere (章號 keep the official numbers), like the home page.
 test('chapter order: practice list and review page follow the home page order', async ({page}) => {
   await page.goto('/index.html');
-  await expect(page.locator('#chapters .chnote')).toHaveText('章號沿用官方編號，依建議順序排列。');
+  await expect(page.locator('#chapters .chnote')).toHaveText(/^章號沿用官方編號，已依建議閱讀順序排好；每章約 \d+–\d+ 分鐘。$/);
   const home = await page.locator('#chapters .chlist a').evaluateAll(as => as.map(a => a.getAttribute('href').replace('.html', '')));
-  // Each home entry says how long it reads and how many questions it has.
-  await expect(page.locator('#chapters .chlist .m').first()).toHaveText(/^約 \d+ 分鐘・\d+ 題$/);
   await page.goto('/practice.html');
   expect(await page.locator('#fChapter option').evaluateAll(os => os.map(o => o.value).filter(Boolean))).toEqual(home);
   await page.goto('/reference.html#chapters');
@@ -903,10 +956,18 @@ test('practice: learn mode keeps the early finish out of the previous / next row
   await page.selectOption('#fCount', '10');
   await page.click('#qStart');
   await expect(page.locator('.qnav button')).toHaveText(['上一題', '下一題']);
+  // The solid 「下一題」 waits for an answer; the page title is out of the way during a run and back with the setup.
+  await expect(page.locator('#qNext')).toHaveClass(/ghost/);
+  await page.locator('.opt').first().click();
+  await expect(page.locator('#qNext')).not.toHaveClass(/ghost/);
+  await expect(page.locator('main > h1')).toHaveClass('sr');
   await expect(page.locator('.qtop #qEnd')).toHaveText('提早看結果');
   for (let i = 0; i < 9; i++) await page.click('#qNext');
   await expect(page.locator('#qEnd')).toHaveCount(0);
   await expect(page.locator('#qNext')).toHaveText('看結果');
+  await page.click('#qNext');
+  await page.click('#qAgain');
+  await expect(page.locator('main > h1')).not.toHaveClass('sr');
 });
 
 test('practice results: one solid button chosen by the score; each chapter row starts that chapter', async ({page}) => {
@@ -1041,20 +1102,11 @@ test('glossary pop: stays open when only the height changes', async ({page}) => 
   await expect(page.locator('.glpop')).toBeHidden();
 });
 
-test('video: the poster loads only once the video is opened', async ({page}) => {
-  const posters = [];
-  page.on('request', r => { if (r.url().includes('-poster.jpg')) posters.push(r.url()); });
-  await page.goto('/index.html');
-  await page.waitForLoadState('networkidle');
-  expect(posters).toEqual([]);
-  await page.locator('details.vid summary').first().click();
-  await expect(page.locator('details.vid video').first()).toHaveAttribute('poster', /-poster\.jpg$/);
-});
-
 // Review 2026-11-21: figures drawn only for desktop shrank to ~12px text on phones and had to be scrolled sideways.
-// At 390px every chapter figure shows full width, and no text in it renders below 14px (font size x on-screen scale). Labs draw their own pictures and are not checked here.
+// At 390px every chapter figure shows full width, and no text in it renders below 14px (font size x on-screen scale).
+// 2026-12-22: lab pictures too, with the same 14px floor (two of them used to be 600 wide, 11px on a phone and scrolled sideways).
 for (const id of CHAPTERS) {
-  test(`${id}: chapter figures at 390px fit the width with text of 14px or more`, async ({page, isMobile}) => {
+  test(`${id}: figures at 390px fit the width with readable text`, async ({page, isMobile}) => {
     test.skip(!isMobile, 'phone layout only');
     await page.setViewportSize({width: 390, height: 844});
     await page.goto(`/${id}.html`);
@@ -1073,6 +1125,19 @@ for (const id of CHAPTERS) {
       return out;
     }));
     expect(bad).toEqual([]);
+    const labs = await page.evaluate(() => [...document.querySelectorAll('.lab .lab-viz')].flatMap(v => {
+      const name = v.closest('.lab').dataset.lab, svg = v.querySelector('svg'), out = [];
+      if (v.scrollWidth - v.clientWidth > 1) out.push(`${name}: scrolls sideways`);
+      if (svg) for (const x of svg.querySelectorAll('text')) {
+        const px = parseFloat(getComputedStyle(x).fontSize) * svg.getScreenCTM().a;
+        if (x.textContent.trim() && px < 14) out.push(`${name}: ${px.toFixed(1)}px "${x.textContent.trim().slice(0, 20)}"`);
+      }
+      return out;
+    }));
+    expect(labs).toEqual([]);
+    // 2026-12-22: 18 chapter tables hid a column off screen, often the one to learn; now every table shows all of them.
+    const tables = await page.evaluate(() => [...document.querySelectorAll('article .tblwrap')].filter(t => !t.closest('.lab') && t.scrollWidth - t.clientWidth > 1).map(t => t.closest('section')?.id));
+    expect(tables).toEqual([]);
   });
 }
 
@@ -1114,9 +1179,27 @@ test('section headings are named by their text; each 朗讀 button says what it 
   await expect(h.locator('.say')).toHaveAccessibleName('朗讀：' + await h.locator('.txt').innerText());
 });
 
-test('timed practice: the picked option is announced as pressed', async ({page}) => {
+test('timed practice: 看結果 on the last question also asks before it ends the test with questions left', async ({page, isMobile}) => {
   await page.goto('/practice.html');
-  await page.selectOption('#fMode', 'exam');
+  await page.check('input[name="fMode"][value="exam"]');
+  await page.selectOption('#fCount', '5');
+  await page.click('#qStart');
+  for (let i = 0; i < 5; i++) await page.click('#qNext');
+  await expect(page.locator('#qSubmit')).toHaveText('還有 5 題沒答，確定交卷');
+  // On a desktop 交卷 is in the other column: the button that was pressed has to say it too.
+  await expect(page.locator('#qNext')).toHaveText(isMobile ? '看結果' : '還有 5 題沒答，仍看結果');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#qNext')).toHaveText('看結果');
+  await page.click('#qNext');
+  await page.click('#qNext');
+  await expect(page.locator('.quiz.res')).toBeVisible();
+});
+
+test('timed practice: the time per question is said before starting; the picked option is announced as pressed', async ({page}) => {
+  await page.goto('/practice.html');
+  await expect(page.locator('#fAvail')).not.toContainText('90 秒');
+  await page.check('input[name="fMode"][value="exam"]');
+  await expect(page.locator('#fAvail')).toContainText('每題 90 秒（本站估算）');
   await page.click('#qStart');
   await page.locator('.opt').nth(1).click();
   await expect(page.locator('.opt[aria-pressed="true"]')).toHaveCount(1);
@@ -1134,14 +1217,16 @@ test('phone: an unanswered long option wraps beside its letter, not under it', a
   }
 });
 
-test('replay lab: the closing comparison table keeps its header on a phone', async ({page, isMobile}) => {
-  test.skip(!isMobile, 'phone layout only');
+test('replay lab: folded under the picture, walks to its comparison table, and fits', async ({page}) => {
   await page.goto('/s2-13.html#replay-attack');
-  const lab = page.locator('.lab', {hasText: '重放'});
-  for (let i = 0; i < 12 && !(await lab.locator('table').count()); i++) await lab.locator('button:visible', {hasText: /送出|^\d 次$|接受|拒絕|放行/}).first().click().catch(() => {});
-  if (!(await lab.locator('table').count())) test.skip(true, 'scenario buttons changed');
+  const fold = page.locator('#replay-attack details.labfold'), lab = fold.locator('.lab');
+  await expect(lab).toBeHidden();
+  await fold.locator('> summary').click();
+  // Four messages in the first situation; each guess sends one.
+  for (let i = 0; i < 4; i++) await lab.locator('[data-g="1"]').click();
+  await expect(lab.locator('[data-g="1"]')).toBeHidden();
   await expect(lab.locator('table thead')).toBeVisible();
-  await expect(lab.locator('.tblwrap')).toHaveClass(/\bwide\b/);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
 test('a term first met in a folded part still gets its popover in the visible text', async ({page}) => {

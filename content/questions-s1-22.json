@@ -3,7 +3,7 @@
   "drop": [],
   "edits": {
     "legacy-s1-21": {
-      "e": "CoAP 為受限微型裝置設計，典型跑在 UDP 上（RFC 8323 另定義 TCP），沿用 GET、POST 等請求／回應模型，免中間人且開銷小。",
+      "e": "CoAP 為受限微型裝置設計，典型跑在 UDP 上，沿用 GET、POST 等請求／回應模型，免中間人且開銷小。",
       "o": [
         "MQTT：走 TCP，須經 Broker 轉送",
         "HTTP：走 TCP，以純文字標頭請求回應",
@@ -109,7 +109,7 @@
         "QoS 2 恰好一次，交換步驟最多"
       ],
       "a": 1,
-      "e": "QoS 決定 MQTT 的送達保證；QoS 2 的恰好一次只限協定交換範圍。",
+      "e": "QoS 決定 MQTT 的送達保證，等級越高、交換步驟越多。",
       "w": [
         "正確：送出就不管，可能遺失",
         "QoS 只有 0、1、2 三級，沒有 3",
@@ -128,7 +128,7 @@
         "MQTT 建立在 TCP 上，不是走 UDP"
       ],
       "tip": "1883 明文、8883 配 TLS，都走 TCP",
-      "e": "埠號只是區分服務的慣例房號，光改防火牆埠號不會自動保護內容；必須在 Broker 與閘道器兩端同時配置 TLS 與憑證驗證，傳輸才會真正加密。",
+      "e": "埠號只是慣例，光改埠號不會加密；Broker 與閘道器都要啟用 TLS，閘道器還要驗證 Broker 的憑證。",
       "q": "倉庫閘道器經網際網路以 MQTT 把庫溫送到平台的 Broker，資安要求傳輸過程全程加密。原本走預設的 1883 埠，依慣例應怎麼調整？",
       "o": [
         "維持 TCP 1883，MQTT 本身就會加密",
@@ -312,7 +312,7 @@
         "fleet/truck07/door"
       ],
       "a": 0,
-      "e": "萬用字元只用於訂閱，發布時要寫完整主題；# 只能放在最後一層。",
+      "e": "訂閱式和主題按斜線逐層比對，層數也要相同；萬用字元只用於訂閱。",
       "sec": "mqtt",
       "w": [
         "+ 剛好代 truck07 這一層",
@@ -341,7 +341,7 @@
       ],
       "tip": "去重題：TLS、資料格式、主題名稱都不管重複，找穩定 ID",
       "conf": "s1-22-qos-and-protocols",
-      "fig": "<svg viewBox=\"0 0 400 290\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"時序圖：販賣機把交易 #A 送給 Broker，Broker 轉給帳務伺服器寫入；Broker 回給販賣機的 PUBACK 遺失，販賣機重連後重送 #A，帳務伺服器查到已有 #A 而略過\"><defs><marker id=\"q-reserved-s1-22-1-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><line x1=\"50\" y1=\"42\" x2=\"50\" y2=\"282\" class=\"ln dash\"/><line x1=\"200\" y1=\"42\" x2=\"200\" y2=\"282\" class=\"ln dash\"/><line x1=\"340\" y1=\"42\" x2=\"340\" y2=\"282\" class=\"ln dash\"/><rect x=\"5\" y=\"8\" width=\"90\" height=\"34\" rx=\"6\" class=\"box\"/><text x=\"50\" y=\"31\" class=\"t tb tc\">販賣機</text><rect x=\"155\" y=\"8\" width=\"90\" height=\"34\" rx=\"6\" class=\"box\"/><text x=\"200\" y=\"31\" class=\"t tb tc\">Broker</text><rect x=\"285\" y=\"8\" width=\"110\" height=\"34\" rx=\"6\" class=\"box\"/><text x=\"340\" y=\"31\" class=\"t tb tc\">帳務伺服器</text><text x=\"125\" y=\"68\" class=\"t tc\">PUBLISH #A</text><line x1=\"50\" y1=\"76\" x2=\"196\" y2=\"82\" class=\"la\" marker-end=\"url(#q-reserved-s1-22-1-arr)\"/><line x1=\"200\" y1=\"92\" x2=\"334\" y2=\"104\" class=\"la\" marker-end=\"url(#q-reserved-s1-22-1-arr)\"/><circle cx=\"340\" cy=\"106\" r=\"6\" class=\"acc\"/><line x1=\"196\" y1=\"132\" x2=\"112\" y2=\"142\" class=\"ln dash\"/><circle cx=\"100\" cy=\"144\" r=\"10\" class=\"bad\"/><line x1=\"94\" y1=\"138\" x2=\"106\" y2=\"150\" class=\"ln\"/><line x1=\"106\" y1=\"138\" x2=\"94\" y2=\"150\" class=\"ln\"/><text x=\"150\" y=\"178\" class=\"t tb tc\">PUBACK 遺失 → 斷線重連</text><text x=\"125\" y=\"206\" class=\"t tc\">PUBLISH #A</text><line x1=\"50\" y1=\"214\" x2=\"196\" y2=\"220\" class=\"la\" marker-end=\"url(#q-reserved-s1-22-1-arr)\"/><line x1=\"200\" y1=\"230\" x2=\"262\" y2=\"238\" class=\"la\" marker-end=\"url(#q-reserved-s1-22-1-arr)\"/><rect x=\"266\" y=\"226\" width=\"132\" height=\"34\" rx=\"6\" class=\"ok\"/><text x=\"332\" y=\"249\" class=\"t tb tc\">已入帳 #A → 略過</text></svg>",
+      "fig": "<svg viewBox=\"0 0 400 306\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"時序圖：販賣機把交易 #A 送給 Broker，Broker 轉給帳務伺服器寫入；Broker 回給販賣機的 PUBACK 遺失，販賣機重連後重送 #A，帳務伺服器查到已有 #A 而略過\"><defs><marker id=\"q-reserved-s1-22-1-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><line x1=\"50\" y1=\"42\" x2=\"50\" y2=\"300\" class=\"ln dash\"/><line x1=\"200\" y1=\"42\" x2=\"200\" y2=\"300\" class=\"ln dash\"/><line x1=\"340\" y1=\"42\" x2=\"340\" y2=\"244\" class=\"ln dash\"/><rect x=\"5\" y=\"8\" width=\"90\" height=\"34\" rx=\"6\" class=\"box\"/><text x=\"50\" y=\"31\" class=\"t tb tc\">販賣機</text><rect x=\"155\" y=\"8\" width=\"90\" height=\"34\" rx=\"6\" class=\"box\"/><text x=\"200\" y=\"31\" class=\"t tb tc\">Broker</text><rect x=\"285\" y=\"8\" width=\"110\" height=\"34\" rx=\"6\" class=\"box\"/><text x=\"340\" y=\"31\" class=\"t tb tc\">帳務伺服器</text><text x=\"125\" y=\"68\" class=\"t tc\">PUBLISH #A</text><line x1=\"50\" y1=\"76\" x2=\"196\" y2=\"82\" class=\"la\" marker-end=\"url(#q-reserved-s1-22-1-arr)\"/><line x1=\"200\" y1=\"92\" x2=\"334\" y2=\"104\" class=\"la\" marker-end=\"url(#q-reserved-s1-22-1-arr)\"/><circle cx=\"340\" cy=\"106\" r=\"6\" class=\"acc\"/><line x1=\"196\" y1=\"132\" x2=\"137\" y2=\"140\" class=\"ln dash\"/><circle cx=\"125\" cy=\"142\" r=\"10\" class=\"bad\"/><path d=\"M121,138 l8,8 M129,138 l-8,8\" class=\"ln\"/><text x=\"125\" y=\"174\" class=\"t tb tc\">PUBACK 遺失</text><text x=\"125\" y=\"206\" class=\"t tc\">PUBLISH #A</text><line x1=\"50\" y1=\"214\" x2=\"196\" y2=\"220\" class=\"la\" marker-end=\"url(#q-reserved-s1-22-1-arr)\"/><line x1=\"200\" y1=\"230\" x2=\"336\" y2=\"242\" class=\"la\" marker-end=\"url(#q-reserved-s1-22-1-arr)\"/><rect x=\"285\" y=\"244\" width=\"110\" height=\"54\" rx=\"6\" class=\"ok\"/><text class=\"t tb tc\" y=\"266\"><tspan x=\"340\">#A 已入帳</tspan><tspan x=\"340\" dy=\"21\">略過</tspan></text></svg>",
       "figcap": "PUBACK 由 Broker 回；它遺失就重送，伺服器靠交易 ID 略過"
     },
     "reserved-s1-22-2": {
@@ -353,7 +353,7 @@
         "MQTT Broker"
       ],
       "a": 0,
-      "e": "終端裝置只和父節點（協調器或路由器）通訊，醒來才收發，因此最省電。",
+      "e": "終端裝置只和協調器或路由器通訊，醒來才收發，因此最省電。",
       "sec": "ble-wifi-zigbee",
       "w": [
         "不轉發、多半休眠，適合電池設備",
@@ -377,7 +377,7 @@
         "把標籤改貼在櫃門的塑膠把手上"
       ],
       "a": 2,
-      "e": "金屬會反射電波，也讓標籤天線失諧，標籤取不到電、回不了正確訊號。",
+      "e": "金屬會反射電波，標籤取不到電、回不了訊號。",
       "sec": "rfid-nfc",
       "w": [
         "抗金屬標籤專為貼金屬設計，有效",

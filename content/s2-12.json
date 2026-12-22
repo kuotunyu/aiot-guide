@@ -24,8 +24,8 @@
     "a": "不用。現場讀值正常，表示探頭到 MCU 這段沒問題，最後正常的位置在 MCU，要往後面的網路與平台查。"
    },
    "body": "<p>物聯網系統的資料要走過一長串環節：<b>電源 → 接線 → 感測器 → MCU 程式 → 網路 → 平台 → 顯示</b>。任何一段出問題，使用者看到的都可能只是「畫面沒資料」，所以要逐段問：資料到這裡了嗎？目標是找出<b>最後一段正常的位置</b>，問題就在它的下一段。</p><ul><li><b>由簡入繁、先實體後軟體</b>：完全沒電時，重開機或重灌軟體都沒有意義。</li><li><b>先問最近改了什麼</b>：換路由器、更新韌體（Firmware，燒在設備裡的程式）、移動位置都是線索。</li><li><b>一次只改一個變數</b>：同時改很多項，修好了也不知道是哪項有效。</li><li><b>用證據判斷</b>：用儀器量、看紀錄與時間戳記，或和已知正常的設備比對。</li><li><b>修好要驗證</b>：確認原本的問題與相關功能都恢復，並留下處理紀錄。</li></ul>",
-   "svg": "<svg viewBox=\"0 0 600 310\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"找出最後一段正常位置的逐步圖：資料依序經過電源、接線、感測器、MCU 程式、網路、平台到顯示，使用者只在顯示端看到症狀；現場螢幕讀值在跳，證明電源到 MCU 程式都正常；最後正常的位置在 MCU，下一段網路要先查\"><defs><marker id=\"s2-12-1-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><text class=\"th tc\" x=\"300\" y=\"24\">找出最後一段正常的位置</text><g data-s=\"2 3\"><circle class=\"acc\" cx=\"28\" cy=\"56\" r=\"8\"/><line class=\"la\" x1=\"34\" y1=\"62\" x2=\"41\" y2=\"69\"/><text class=\"t\" x=\"48\" y=\"62\">觀察點：現場螢幕讀值在跳</text></g><polygon class=\"ok\" points=\"20,104 20,90 550,90 550,104 545,104 545,95 25,95 25,104\" data-s=\"2 3\"/><g data-s=\"3\"><rect class=\"ok\" x=\"545\" y=\"40\" width=\"5\" height=\"64\"/><polygon class=\"ok\" points=\"545,40 451,40 461,54 451,68 545,68\"/><text class=\"tb tc\" x=\"503\" y=\"60\">最後正常</text></g><rect class=\"box\" x=\"20\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\"/><rect class=\"ok\" x=\"20\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"75\" y=\"144\">電源</text><rect class=\"box\" x=\"160\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\"/><rect class=\"ok\" x=\"160\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"215\" y=\"144\">接線</text><rect class=\"box\" x=\"300\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\"/><rect class=\"ok\" x=\"300\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"355\" y=\"144\">感測器</text><rect class=\"box\" x=\"440\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\"/><rect class=\"ok\" x=\"440\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"495\" y=\"144\">MCU 程式</text><line class=\"la\" x1=\"130\" y1=\"138\" x2=\"158\" y2=\"138\" marker-end=\"url(#s2-12-1-arr)\"/><line class=\"la\" x1=\"270\" y1=\"138\" x2=\"298\" y2=\"138\" marker-end=\"url(#s2-12-1-arr)\"/><line class=\"la\" x1=\"410\" y1=\"138\" x2=\"438\" y2=\"138\" marker-end=\"url(#s2-12-1-arr)\"/><g data-s=\"2 3\"><circle class=\"acc\" cx=\"452\" cy=\"180\" r=\"8\"/><line class=\"la\" x1=\"458\" y1=\"186\" x2=\"465\" y2=\"193\"/></g><polyline class=\"la\" points=\"550,138 580,138 580,254 552,254\" marker-end=\"url(#s2-12-1-arr)\"/><text class=\"tb ta\" x=\"572\" y=\"202\" text-anchor=\"end\" data-s=\"3\">下一段</text><rect class=\"box\" x=\"440\" y=\"228\" width=\"110\" height=\"52\" rx=\"8\"/><rect class=\"warn\" x=\"440\" y=\"228\" width=\"110\" height=\"52\" rx=\"8\" data-s=\"3\"/><text class=\"tb tc\" x=\"495\" y=\"260\">網路</text><rect class=\"box\" x=\"300\" y=\"228\" width=\"110\" height=\"52\" rx=\"8\"/><text class=\"tb tc\" x=\"355\" y=\"260\">平台</text><rect class=\"bad\" x=\"160\" y=\"228\" width=\"110\" height=\"52\" rx=\"8\"/><text class=\"tb tc\" x=\"215\" y=\"260\">顯示</text><line class=\"la\" x1=\"440\" y1=\"254\" x2=\"412\" y2=\"254\" marker-end=\"url(#s2-12-1-arr)\"/><line class=\"la\" x1=\"300\" y1=\"254\" x2=\"272\" y2=\"254\" marker-end=\"url(#s2-12-1-arr)\"/><text class=\"tb tc\" x=\"495\" y=\"302\" data-s=\"3\">先查這裡</text><text class=\"tb\" x=\"20\" y=\"248\">症狀</text><text class=\"t\" x=\"20\" y=\"272\">3 號庫曲線停了</text></svg>",
-   "svgm": "<svg viewBox=\"0 0 360 560\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"找出最後一段正常位置的逐步圖：資料依序經過電源、接線、感測器、MCU 程式、網路、平台到顯示，使用者只在顯示端看到症狀；現場螢幕讀值在跳，證明電源到 MCU 程式都正常；最後正常的位置在 MCU，下一段網路要先查\"><defs><marker id=\"s2-12-1-m-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><text class=\"th tc\" x=\"180\" y=\"24\">找出最後一段正常的位置</text><g data-s=\"2 3\"><circle class=\"acc\" cx=\"28\" cy=\"46\" r=\"8\"/><line class=\"la\" x1=\"34\" y1=\"52\" x2=\"41\" y2=\"59\"/><text class=\"t\" x=\"48\" y=\"52\">觀察點：現場螢幕讀值在跳</text></g><polygon class=\"ok\" points=\"196,76 210,76 210,324 196,324 196,319 205,319 205,81 196,81\" data-s=\"2 3\"/><g data-s=\"3\"><polygon class=\"ok\" points=\"210,280 318,280 306,302 318,324 210,324\"/><text class=\"tb tc\" x=\"258\" y=\"308\">最後正常</text></g><rect class=\"box\" x=\"48\" y=\"76\" width=\"140\" height=\"44\" rx=\"8\"/><rect class=\"ok\" x=\"48\" y=\"76\" width=\"140\" height=\"44\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"118\" y=\"104\">電源</text><line class=\"la\" x1=\"118\" y1=\"120\" x2=\"118\" y2=\"142\" marker-end=\"url(#s2-12-1-m-arr)\"/><rect class=\"box\" x=\"48\" y=\"144\" width=\"140\" height=\"44\" rx=\"8\"/><rect class=\"ok\" x=\"48\" y=\"144\" width=\"140\" height=\"44\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"118\" y=\"172\">接線</text><line class=\"la\" x1=\"118\" y1=\"188\" x2=\"118\" y2=\"210\" marker-end=\"url(#s2-12-1-m-arr)\"/><rect class=\"box\" x=\"48\" y=\"212\" width=\"140\" height=\"44\" rx=\"8\"/><rect class=\"ok\" x=\"48\" y=\"212\" width=\"140\" height=\"44\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"118\" y=\"240\">感測器</text><line class=\"la\" x1=\"118\" y1=\"256\" x2=\"118\" y2=\"278\" marker-end=\"url(#s2-12-1-m-arr)\"/><rect class=\"box\" x=\"48\" y=\"280\" width=\"140\" height=\"44\" rx=\"8\"/><rect class=\"ok\" x=\"48\" y=\"280\" width=\"140\" height=\"44\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"118\" y=\"308\">MCU 程式</text><line class=\"la\" x1=\"118\" y1=\"324\" x2=\"118\" y2=\"362\" marker-end=\"url(#s2-12-1-m-arr)\"/><rect class=\"box\" x=\"48\" y=\"364\" width=\"140\" height=\"44\" rx=\"8\"/><rect class=\"warn\" x=\"48\" y=\"364\" width=\"140\" height=\"44\" rx=\"8\" data-s=\"3\"/><text class=\"tb tc\" x=\"118\" y=\"392\">網路</text><line class=\"la\" x1=\"118\" y1=\"408\" x2=\"118\" y2=\"430\" marker-end=\"url(#s2-12-1-m-arr)\"/><rect class=\"box\" x=\"48\" y=\"432\" width=\"140\" height=\"44\" rx=\"8\"/><text class=\"tb tc\" x=\"118\" y=\"460\">平台</text><line class=\"la\" x1=\"118\" y1=\"476\" x2=\"118\" y2=\"498\" marker-end=\"url(#s2-12-1-m-arr)\"/><rect class=\"bad\" x=\"48\" y=\"500\" width=\"140\" height=\"44\" rx=\"8\"/><text class=\"tb tc\" x=\"118\" y=\"528\">顯示</text><g data-s=\"2 3\"><circle class=\"acc\" cx=\"22\" cy=\"290\" r=\"8\"/><line class=\"la\" x1=\"28\" y1=\"296\" x2=\"35\" y2=\"303\"/></g><text class=\"tb ta\" x=\"130\" y=\"349\" data-s=\"3\">下一段</text><text class=\"tb\" x=\"206\" y=\"392\" data-s=\"3\">先查這裡</text><text class=\"tb\" x=\"206\" y=\"516\">症狀</text><text class=\"t\" x=\"206\" y=\"540\">3 號庫曲線停了</text></svg>",
+   "svg": "<svg viewBox=\"0 0 600 310\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"找出最後一段正常位置的逐步圖：資料依序經過電源、接線、感測器、MCU 程式、網路、平台到顯示，使用者只在顯示端看到症狀；現場螢幕讀值在跳，證明電源到 MCU 程式都正常；最後正常的位置在 MCU，下一段網路要先查\"><defs><marker id=\"s2-12-1-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><text class=\"th tc\" x=\"300\" y=\"24\">找出最後一段正常的位置</text><g data-s=\"2 3\"><circle class=\"acc\" cx=\"28\" cy=\"56\" r=\"8\"/><line class=\"la\" x1=\"34\" y1=\"62\" x2=\"41\" y2=\"69\"/><text class=\"t\" x=\"48\" y=\"62\">觀察點：現場螢幕讀值在跳</text></g><polygon class=\"ok\" points=\"20,104 20,90 550,90 550,104 545,104 545,95 25,95 25,104\" data-s=\"2 3\"/><g data-s=\"3\"><rect class=\"ok\" x=\"545\" y=\"40\" width=\"5\" height=\"64\"/><polygon class=\"ok\" points=\"545,40 451,40 461,54 451,68 545,68\"/><text class=\"tb tc\" x=\"503\" y=\"60\">最後正常</text></g><rect class=\"box\" x=\"20\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\"/><rect class=\"ok\" x=\"20\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"75\" y=\"144\">電源</text><rect class=\"box\" x=\"160\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\"/><rect class=\"ok\" x=\"160\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"215\" y=\"144\">接線</text><rect class=\"box\" x=\"300\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\"/><rect class=\"ok\" x=\"300\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"355\" y=\"144\">感測器</text><rect class=\"box\" x=\"440\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\"/><rect class=\"ok\" x=\"440\" y=\"112\" width=\"110\" height=\"52\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"495\" y=\"144\">MCU 程式</text><line class=\"la\" x1=\"130\" y1=\"138\" x2=\"158\" y2=\"138\" marker-end=\"url(#s2-12-1-arr)\"/><line class=\"la\" x1=\"270\" y1=\"138\" x2=\"298\" y2=\"138\" marker-end=\"url(#s2-12-1-arr)\"/><line class=\"la\" x1=\"410\" y1=\"138\" x2=\"438\" y2=\"138\" marker-end=\"url(#s2-12-1-arr)\"/><g data-s=\"2 3\"><circle class=\"acc\" cx=\"452\" cy=\"180\" r=\"8\"/><line class=\"la\" x1=\"458\" y1=\"186\" x2=\"465\" y2=\"193\"/></g><polyline class=\"la\" points=\"550,138 580,138 580,254 552,254\" marker-end=\"url(#s2-12-1-arr)\"/><text class=\"tb ta\" x=\"572\" y=\"202\" text-anchor=\"end\" data-s=\"3\">下一段</text><rect class=\"box\" x=\"440\" y=\"228\" width=\"110\" height=\"52\" rx=\"8\"/><rect class=\"warn\" x=\"440\" y=\"228\" width=\"110\" height=\"52\" rx=\"8\" data-s=\"3\"/><text class=\"tb tc\" x=\"495\" y=\"260\">網路</text><rect class=\"box\" x=\"300\" y=\"228\" width=\"110\" height=\"52\" rx=\"8\"/><text class=\"tb tc\" x=\"355\" y=\"260\">平台</text><rect class=\"bad\" x=\"160\" y=\"228\" width=\"110\" height=\"52\" rx=\"8\"/><text class=\"tb tc\" x=\"215\" y=\"260\">顯示</text><line class=\"la\" x1=\"440\" y1=\"254\" x2=\"412\" y2=\"254\" marker-end=\"url(#s2-12-1-arr)\"/><line class=\"la\" x1=\"300\" y1=\"254\" x2=\"272\" y2=\"254\" marker-end=\"url(#s2-12-1-arr)\"/><text class=\"tb tc\" x=\"495\" y=\"302\" data-s=\"3\">先查這裡</text><text class=\"tb\" x=\"20\" y=\"248\">症狀</text><text class=\"t\" x=\"20\" y=\"272\">3 號庫曲線停了</text></svg>",
+   "svgm": "<svg viewBox=\"0 0 360 560\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"找出最後一段正常位置的逐步圖：資料依序經過電源、接線、感測器、MCU 程式、網路、平台到顯示，使用者只在顯示端看到症狀；現場螢幕讀值在跳，證明電源到 MCU 程式都正常；最後正常的位置在 MCU，下一段網路要先查\"><defs><marker id=\"s2-12-1-m-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><text class=\"th tc\" x=\"180\" y=\"24\">找出最後一段正常的位置</text><g data-s=\"2 3\"><circle class=\"acc\" cx=\"28\" cy=\"46\" r=\"8\"/><line class=\"la\" x1=\"34\" y1=\"52\" x2=\"41\" y2=\"59\"/><text class=\"t\" x=\"48\" y=\"52\">觀察點：現場螢幕讀值在跳</text></g><polygon class=\"ok\" points=\"196,76 210,76 210,324 196,324 196,319 205,319 205,81 196,81\" data-s=\"2 3\"/><g data-s=\"3\"><polygon class=\"ok\" points=\"210,280 318,280 306,302 318,324 210,324\"/><text class=\"tb tc\" x=\"258\" y=\"308\">最後正常</text></g><rect class=\"box\" x=\"48\" y=\"76\" width=\"140\" height=\"44\" rx=\"8\"/><rect class=\"ok\" x=\"48\" y=\"76\" width=\"140\" height=\"44\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"118\" y=\"104\">電源</text><line class=\"la\" x1=\"118\" y1=\"120\" x2=\"118\" y2=\"142\" marker-end=\"url(#s2-12-1-m-arr)\"/><rect class=\"box\" x=\"48\" y=\"144\" width=\"140\" height=\"44\" rx=\"8\"/><rect class=\"ok\" x=\"48\" y=\"144\" width=\"140\" height=\"44\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"118\" y=\"172\">接線</text><line class=\"la\" x1=\"118\" y1=\"188\" x2=\"118\" y2=\"210\" marker-end=\"url(#s2-12-1-m-arr)\"/><rect class=\"box\" x=\"48\" y=\"212\" width=\"140\" height=\"44\" rx=\"8\"/><rect class=\"ok\" x=\"48\" y=\"212\" width=\"140\" height=\"44\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"118\" y=\"240\">感測器</text><line class=\"la\" x1=\"118\" y1=\"256\" x2=\"118\" y2=\"278\" marker-end=\"url(#s2-12-1-m-arr)\"/><rect class=\"box\" x=\"48\" y=\"280\" width=\"140\" height=\"44\" rx=\"8\"/><rect class=\"ok\" x=\"48\" y=\"280\" width=\"140\" height=\"44\" rx=\"8\" data-s=\"2 3\"/><text class=\"tb tc\" x=\"118\" y=\"308\">MCU 程式</text><line class=\"la\" x1=\"118\" y1=\"324\" x2=\"118\" y2=\"362\" marker-end=\"url(#s2-12-1-m-arr)\"/><rect class=\"box\" x=\"48\" y=\"364\" width=\"140\" height=\"44\" rx=\"8\"/><rect class=\"warn\" x=\"48\" y=\"364\" width=\"140\" height=\"44\" rx=\"8\" data-s=\"3\"/><text class=\"tb tc\" x=\"118\" y=\"392\">網路</text><line class=\"la\" x1=\"118\" y1=\"408\" x2=\"118\" y2=\"430\" marker-end=\"url(#s2-12-1-m-arr)\"/><rect class=\"box\" x=\"48\" y=\"432\" width=\"140\" height=\"44\" rx=\"8\"/><text class=\"tb tc\" x=\"118\" y=\"460\">平台</text><line class=\"la\" x1=\"118\" y1=\"476\" x2=\"118\" y2=\"498\" marker-end=\"url(#s2-12-1-m-arr)\"/><rect class=\"bad\" x=\"48\" y=\"500\" width=\"140\" height=\"44\" rx=\"8\"/><text class=\"tb tc\" x=\"118\" y=\"528\">顯示</text><g data-s=\"2 3\"><circle class=\"acc\" cx=\"22\" cy=\"290\" r=\"8\"/><line class=\"la\" x1=\"28\" y1=\"296\" x2=\"35\" y2=\"303\"/></g><text class=\"tb ta\" x=\"130\" y=\"349\" data-s=\"3\">下一段</text><text class=\"tb\" x=\"206\" y=\"392\" data-s=\"3\">先查這裡</text><text class=\"tb\" x=\"206\" y=\"516\">症狀</text><text class=\"t\" x=\"206\" y=\"540\">3 號庫曲線停了</text></svg>",
    "caption": "沿資料路徑一段段找證據，不急著換設備。",
    "more": {
     "label": "現場安全",
@@ -45,10 +45,10 @@
     "q": "倉庫裡所有無線探頭每到下午就一起斷斷續續，其他時段都正常。逐顆檢查探頭的接頭，是好的第一步嗎？",
     "a": "不是。全部一起時好時壞，不太可能每顆接頭剛好同時鬆；先查它們共用的資源，例如下午才出現的干擾源，或那個時段塞車的網路。"
    },
-   "body": "<p>動手之前，先描述清楚三件事：什麼壞了、何時開始、影響哪些設備。影響範圍與時間型態能決定<b>先查哪裡</b>（四種組合見下圖）。這裡得到的是排查順序，不是確診；最後仍要量測確認。</p><p>全部同時壞，不太可能每台剛好都壞，先查共同點；時好時壞，表示接線與設定大致是對的（否則一次都不會通），要找時有時無的因素。</p><p>找到問題在哪一段後，再看它屬於哪一類，對策才對得上，常見五類：<b>訊號品質</b>（收不清楚：弱、雜訊、遮擋）、<b>通道爭用</b>（每台訊號都好，但多台同時搶送而碰撞）、<b>頻寬</b>（資料量塞不下這條路）、<b>系統瓶頸</b>（處理器、記憶體或資料庫來不及）、<b>資料品質</b>（送到了，但內容不對：感測器髒污、未校正、影像失真）。</p>",
-   "svg": "<svg viewBox=\"0 0 600 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"以影響範圍與時間型態兩軸縮小故障嫌疑的四格表：只有一台持續壞，查該設備本身（電源、接線、元件、韌體）；全部持續壞，查共同點（總電源、網路、伺服器）；只有一台時好時壞，查接觸與訊號（接觸不良、壓降、訊號臨界）；全部時好時壞，查共用資源（干擾源、頻寬不足、擁塞）。另一線索：兩端各自正常卻收不到，先查中間通訊（天線、網路）\"><text class=\"th tc\" x=\"300\" y=\"24\">看「範圍」×「時間」縮小嫌疑</text><text class=\"tb tc\" x=\"230\" y=\"58\">只有一台壞</text><text class=\"tb tc\" x=\"465\" y=\"58\">全部都壞</text><text class=\"tb\" x=\"20\" y=\"120\">持續壞</text><text class=\"tb\" x=\"20\" y=\"220\">時好時壞</text><rect class=\"box\" x=\"120\" y=\"70\" width=\"220\" height=\"90\" rx=\"8\"/><text class=\"tb tc\" x=\"230\" y=\"108\">查該設備本身</text><text class=\"ts tc\" x=\"230\" y=\"134\">電源、接線、元件、韌體</text><rect class=\"warn\" x=\"350\" y=\"70\" width=\"230\" height=\"90\" rx=\"8\"/><text class=\"tb tc\" x=\"465\" y=\"108\">查共同點</text><text class=\"ts tc\" x=\"465\" y=\"134\">總電源、網路、伺服器</text><rect class=\"box\" x=\"120\" y=\"170\" width=\"220\" height=\"90\" rx=\"8\"/><text class=\"tb tc\" x=\"230\" y=\"208\">查接觸與訊號</text><text class=\"ts tc\" x=\"230\" y=\"234\">接觸不良、壓降、訊號臨界</text><rect class=\"warn\" x=\"350\" y=\"170\" width=\"230\" height=\"90\" rx=\"8\"/><text class=\"tb tc\" x=\"465\" y=\"208\">查共用資源</text><text class=\"ts tc\" x=\"465\" y=\"234\">干擾源、頻寬不足、擁塞</text><text class=\"ts tc\" x=\"300\" y=\"288\">另一線索：兩端各自正常卻收不到 → 先查中間通訊（天線、網路）</text></svg>",
-   "caption": "影響範圍 × 時間型態，四格各指向先查的地方：一台持續壞查該台本身，全部持續壞查共同點，一台時好時壞查接觸與訊號，全部時好時壞查共用資源（干擾源、頻寬、網路擁塞）。",
-   "svgm": "<svg viewBox=\"0 0 360 510\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"以影響範圍與時間型態兩軸縮小故障嫌疑的四格表：只有一台持續壞，查該設備本身（電源、接線、元件、韌體）；全部持續壞，查共同點（總電源、網路、伺服器）；只有一台時好時壞，查接觸與訊號（接觸不良、壓降、訊號臨界）；全部時好時壞，查共用資源（干擾源、頻寬不足、擁塞）。另一線索：兩端各自正常卻收不到，先查中間通訊（天線、網路）\"><text class=\"th tc\" x=\"180\" y=\"24\">看「範圍」×「時間」縮小嫌疑</text><text class=\"tb\" x=\"8\" y=\"60\">只有一台壞</text><rect class=\"box\" x=\"8\" y=\"70\" width=\"344\" height=\"76\" rx=\"8\"/><text class=\"tb\" x=\"20\" y=\"114\">持續壞</text><text class=\"tb\" x=\"112\" y=\"100\">查該設備本身</text><text x=\"112\" y=\"128\">電源、接線、元件、韌體</text><rect class=\"box\" x=\"8\" y=\"154\" width=\"344\" height=\"76\" rx=\"8\"/><text class=\"tb\" x=\"20\" y=\"198\">時好時壞</text><text class=\"tb\" x=\"112\" y=\"184\">查接觸與訊號</text><text x=\"112\" y=\"212\">接觸不良、壓降、訊號臨界</text><text class=\"tb\" x=\"8\" y=\"264\">全部都壞</text><rect class=\"warn\" x=\"8\" y=\"274\" width=\"344\" height=\"76\" rx=\"8\"/><text class=\"tb\" x=\"20\" y=\"318\">持續壞</text><text class=\"tb\" x=\"112\" y=\"304\">查共同點</text><text x=\"112\" y=\"332\">總電源、網路、伺服器</text><rect class=\"warn\" x=\"8\" y=\"358\" width=\"344\" height=\"76\" rx=\"8\"/><text class=\"tb\" x=\"20\" y=\"402\">時好時壞</text><text class=\"tb\" x=\"112\" y=\"388\">查共用資源</text><text x=\"112\" y=\"416\">干擾源、頻寬不足、擁塞</text><text class=\"tc\" x=\"180\" y=\"474\">另一線索：兩端各自正常卻收不到 →</text><text class=\"tc\" x=\"180\" y=\"498\">先查中間通訊（天線、網路）</text></svg>"
+   "body": "<p>動手之前，先描述清楚三件事：什麼壞了、何時開始、影響哪些設備。影響範圍與時間型態能決定<b>先查哪裡</b>（四種組合見下圖）。</p><p>全部同時壞，不太可能每台剛好都壞，先查共同點；時好時壞，表示線沒接錯、設定也大致正確（否則一次都不會通），要找時有時無的因素。</p><p>找到是哪一段後，再看它屬於哪一類，對策才對得上：</p><ul><li><b>訊號品質</b>：收不清楚（弱、雜訊、遮擋）。</li><li><b>通道爭用</b>：每台訊號都好，但同時搶送而碰撞。</li><li><b>頻寬</b>：資料量塞不下這條路。</li><li><b>系統瓶頸</b>：處理器、記憶體或資料庫來不及。</li><li><b>資料品質</b>：送到了，但內容不對（感測器髒污、未校正、影像失真）。</li></ul>",
+   "svg": "<svg viewBox=\"0 0 600 386\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"四種故障長相，每格四列是四台設備、橫向是時間：一台持續沒資料，查那一台；一台時好時壞，查接觸與訊號；全部同時中斷且持續，查共同點；全部一起時好時壞，查共用資源\"><text x=\"150\" y=\"26\" class=\"tb tc\">一台、持續</text><path d=\"M57,42 h15 v15 h-15 Z M76,42 h15 v15 h-15 Z M95,42 h15 v15 h-15 Z M114,42 h15 v15 h-15 Z M133,42 h15 v15 h-15 Z M152,42 h15 v15 h-15 Z M171,42 h15 v15 h-15 Z M190,42 h15 v15 h-15 Z M209,42 h15 v15 h-15 Z M228,42 h15 v15 h-15 Z M57,61 h15 v15 h-15 Z M76,61 h15 v15 h-15 Z M95,61 h15 v15 h-15 Z M114,61 h15 v15 h-15 Z M133,61 h15 v15 h-15 Z M152,61 h15 v15 h-15 Z M171,61 h15 v15 h-15 Z M190,61 h15 v15 h-15 Z M209,61 h15 v15 h-15 Z M228,61 h15 v15 h-15 Z M57,80 h15 v15 h-15 Z M76,80 h15 v15 h-15 Z M95,80 h15 v15 h-15 Z M114,80 h15 v15 h-15 Z M57,99 h15 v15 h-15 Z M76,99 h15 v15 h-15 Z M95,99 h15 v15 h-15 Z M114,99 h15 v15 h-15 Z M133,99 h15 v15 h-15 Z M152,99 h15 v15 h-15 Z M171,99 h15 v15 h-15 Z M190,99 h15 v15 h-15 Z M209,99 h15 v15 h-15 Z M228,99 h15 v15 h-15 Z\" class=\"fa\"/><path d=\"M133,80 h15 v15 h-15 Z M152,80 h15 v15 h-15 Z M171,80 h15 v15 h-15 Z M190,80 h15 v15 h-15 Z M209,80 h15 v15 h-15 Z M228,80 h15 v15 h-15 Z\" class=\"fr\"/><text x=\"150\" y=\"140\" class=\"th tc\">查那一台</text><text x=\"150\" y=\"163\" class=\"ts tc\">電源、接線、韌體</text><text x=\"450\" y=\"26\" class=\"tb tc\">一台、時好時壞</text><path d=\"M357,42 h15 v15 h-15 Z M376,42 h15 v15 h-15 Z M395,42 h15 v15 h-15 Z M414,42 h15 v15 h-15 Z M433,42 h15 v15 h-15 Z M452,42 h15 v15 h-15 Z M471,42 h15 v15 h-15 Z M490,42 h15 v15 h-15 Z M509,42 h15 v15 h-15 Z M528,42 h15 v15 h-15 Z M357,61 h15 v15 h-15 Z M376,61 h15 v15 h-15 Z M395,61 h15 v15 h-15 Z M414,61 h15 v15 h-15 Z M433,61 h15 v15 h-15 Z M452,61 h15 v15 h-15 Z M471,61 h15 v15 h-15 Z M490,61 h15 v15 h-15 Z M509,61 h15 v15 h-15 Z M528,61 h15 v15 h-15 Z M357,80 h15 v15 h-15 Z M376,80 h15 v15 h-15 Z M414,80 h15 v15 h-15 Z M433,80 h15 v15 h-15 Z M490,80 h15 v15 h-15 Z M509,80 h15 v15 h-15 Z M528,80 h15 v15 h-15 Z M357,99 h15 v15 h-15 Z M376,99 h15 v15 h-15 Z M395,99 h15 v15 h-15 Z M414,99 h15 v15 h-15 Z M433,99 h15 v15 h-15 Z M452,99 h15 v15 h-15 Z M471,99 h15 v15 h-15 Z M490,99 h15 v15 h-15 Z M509,99 h15 v15 h-15 Z M528,99 h15 v15 h-15 Z\" class=\"fa\"/><path d=\"M395,80 h15 v15 h-15 Z M452,80 h15 v15 h-15 Z M471,80 h15 v15 h-15 Z\" class=\"fr\"/><text x=\"450\" y=\"140\" class=\"th tc\">查接觸與訊號</text><text x=\"450\" y=\"163\" class=\"ts tc\">接頭鬆、訊號弱</text><text x=\"150\" y=\"222\" class=\"tb tc\">全部、持續</text><path d=\"M57,238 h15 v15 h-15 Z M76,238 h15 v15 h-15 Z M95,238 h15 v15 h-15 Z M114,238 h15 v15 h-15 Z M57,257 h15 v15 h-15 Z M76,257 h15 v15 h-15 Z M95,257 h15 v15 h-15 Z M114,257 h15 v15 h-15 Z M57,276 h15 v15 h-15 Z M76,276 h15 v15 h-15 Z M95,276 h15 v15 h-15 Z M114,276 h15 v15 h-15 Z M57,295 h15 v15 h-15 Z M76,295 h15 v15 h-15 Z M95,295 h15 v15 h-15 Z M114,295 h15 v15 h-15 Z\" class=\"fa\"/><path d=\"M133,238 h15 v15 h-15 Z M152,238 h15 v15 h-15 Z M171,238 h15 v15 h-15 Z M190,238 h15 v15 h-15 Z M209,238 h15 v15 h-15 Z M228,238 h15 v15 h-15 Z M133,257 h15 v15 h-15 Z M152,257 h15 v15 h-15 Z M171,257 h15 v15 h-15 Z M190,257 h15 v15 h-15 Z M209,257 h15 v15 h-15 Z M228,257 h15 v15 h-15 Z M133,276 h15 v15 h-15 Z M152,276 h15 v15 h-15 Z M171,276 h15 v15 h-15 Z M190,276 h15 v15 h-15 Z M209,276 h15 v15 h-15 Z M228,276 h15 v15 h-15 Z M133,295 h15 v15 h-15 Z M152,295 h15 v15 h-15 Z M171,295 h15 v15 h-15 Z M190,295 h15 v15 h-15 Z M209,295 h15 v15 h-15 Z M228,295 h15 v15 h-15 Z\" class=\"fr\"/><text x=\"150\" y=\"336\" class=\"th tc\">查共同點</text><text x=\"150\" y=\"359\" class=\"ts tc\">交換器、電源、設定</text><text x=\"450\" y=\"222\" class=\"tb tc\">全部、時好時壞</text><path d=\"M357,238 h15 v15 h-15 Z M376,238 h15 v15 h-15 Z M433,238 h15 v15 h-15 Z M452,238 h15 v15 h-15 Z M471,238 h15 v15 h-15 Z M509,238 h15 v15 h-15 Z M528,238 h15 v15 h-15 Z M357,257 h15 v15 h-15 Z M376,257 h15 v15 h-15 Z M433,257 h15 v15 h-15 Z M452,257 h15 v15 h-15 Z M471,257 h15 v15 h-15 Z M509,257 h15 v15 h-15 Z M528,257 h15 v15 h-15 Z M357,276 h15 v15 h-15 Z M376,276 h15 v15 h-15 Z M433,276 h15 v15 h-15 Z M452,276 h15 v15 h-15 Z M471,276 h15 v15 h-15 Z M509,276 h15 v15 h-15 Z M528,276 h15 v15 h-15 Z M357,295 h15 v15 h-15 Z M376,295 h15 v15 h-15 Z M433,295 h15 v15 h-15 Z M452,295 h15 v15 h-15 Z M471,295 h15 v15 h-15 Z M509,295 h15 v15 h-15 Z M528,295 h15 v15 h-15 Z\" class=\"fa\"/><path d=\"M395,238 h15 v15 h-15 Z M414,238 h15 v15 h-15 Z M490,238 h15 v15 h-15 Z M395,257 h15 v15 h-15 Z M414,257 h15 v15 h-15 Z M490,257 h15 v15 h-15 Z M395,276 h15 v15 h-15 Z M414,276 h15 v15 h-15 Z M490,276 h15 v15 h-15 Z M395,295 h15 v15 h-15 Z M414,295 h15 v15 h-15 Z M490,295 h15 v15 h-15 Z\" class=\"fr\"/><text x=\"450\" y=\"336\" class=\"th tc\">查共用資源</text><text x=\"450\" y=\"359\" class=\"ts tc\">干擾源、頻寬、擁塞</text><rect x=\"299\" y=\"8\" width=\"2\" height=\"376\" class=\"soft\"/><rect x=\"0\" y=\"193\" width=\"600\" height=\"2\" class=\"soft\"/></svg>",
+   "caption": "一列是一台設備，橫向是時間，紅格是沒收到資料。",
+   "svgm": "<svg viewBox=\"0 0 360 374\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"四種故障長相，每格四列是四台設備、橫向是時間：一台持續沒資料，查那一台；一台時好時壞，查接觸與訊號；全部同時中斷且持續，查共同點；全部一起時好時壞，查共用資源\"><text x=\"90\" y=\"26\" class=\"tb tc\">一台、持續</text><path d=\"M16.5,42 h12 v12 h-12 Z M31.5,42 h12 v12 h-12 Z M46.5,42 h12 v12 h-12 Z M61.5,42 h12 v12 h-12 Z M76.5,42 h12 v12 h-12 Z M91.5,42 h12 v12 h-12 Z M106.5,42 h12 v12 h-12 Z M121.5,42 h12 v12 h-12 Z M136.5,42 h12 v12 h-12 Z M151.5,42 h12 v12 h-12 Z M16.5,57 h12 v12 h-12 Z M31.5,57 h12 v12 h-12 Z M46.5,57 h12 v12 h-12 Z M61.5,57 h12 v12 h-12 Z M76.5,57 h12 v12 h-12 Z M91.5,57 h12 v12 h-12 Z M106.5,57 h12 v12 h-12 Z M121.5,57 h12 v12 h-12 Z M136.5,57 h12 v12 h-12 Z M151.5,57 h12 v12 h-12 Z M16.5,72 h12 v12 h-12 Z M31.5,72 h12 v12 h-12 Z M46.5,72 h12 v12 h-12 Z M61.5,72 h12 v12 h-12 Z M16.5,87 h12 v12 h-12 Z M31.5,87 h12 v12 h-12 Z M46.5,87 h12 v12 h-12 Z M61.5,87 h12 v12 h-12 Z M76.5,87 h12 v12 h-12 Z M91.5,87 h12 v12 h-12 Z M106.5,87 h12 v12 h-12 Z M121.5,87 h12 v12 h-12 Z M136.5,87 h12 v12 h-12 Z M151.5,87 h12 v12 h-12 Z\" class=\"fa\"/><path d=\"M76.5,72 h12 v12 h-12 Z M91.5,72 h12 v12 h-12 Z M106.5,72 h12 v12 h-12 Z M121.5,72 h12 v12 h-12 Z M136.5,72 h12 v12 h-12 Z M151.5,72 h12 v12 h-12 Z\" class=\"fr\"/><text x=\"90\" y=\"125\" class=\"th tc\">查那一台</text><text x=\"90\" y=\"148\" class=\"ts tc\">電源、接線、韌體</text><text x=\"270\" y=\"26\" class=\"tb tc\">一台、時好時壞</text><path d=\"M196.5,42 h12 v12 h-12 Z M211.5,42 h12 v12 h-12 Z M226.5,42 h12 v12 h-12 Z M241.5,42 h12 v12 h-12 Z M256.5,42 h12 v12 h-12 Z M271.5,42 h12 v12 h-12 Z M286.5,42 h12 v12 h-12 Z M301.5,42 h12 v12 h-12 Z M316.5,42 h12 v12 h-12 Z M331.5,42 h12 v12 h-12 Z M196.5,57 h12 v12 h-12 Z M211.5,57 h12 v12 h-12 Z M226.5,57 h12 v12 h-12 Z M241.5,57 h12 v12 h-12 Z M256.5,57 h12 v12 h-12 Z M271.5,57 h12 v12 h-12 Z M286.5,57 h12 v12 h-12 Z M301.5,57 h12 v12 h-12 Z M316.5,57 h12 v12 h-12 Z M331.5,57 h12 v12 h-12 Z M196.5,72 h12 v12 h-12 Z M211.5,72 h12 v12 h-12 Z M241.5,72 h12 v12 h-12 Z M256.5,72 h12 v12 h-12 Z M301.5,72 h12 v12 h-12 Z M316.5,72 h12 v12 h-12 Z M331.5,72 h12 v12 h-12 Z M196.5,87 h12 v12 h-12 Z M211.5,87 h12 v12 h-12 Z M226.5,87 h12 v12 h-12 Z M241.5,87 h12 v12 h-12 Z M256.5,87 h12 v12 h-12 Z M271.5,87 h12 v12 h-12 Z M286.5,87 h12 v12 h-12 Z M301.5,87 h12 v12 h-12 Z M316.5,87 h12 v12 h-12 Z M331.5,87 h12 v12 h-12 Z\" class=\"fa\"/><path d=\"M226.5,72 h12 v12 h-12 Z M271.5,72 h12 v12 h-12 Z M286.5,72 h12 v12 h-12 Z\" class=\"fr\"/><text x=\"270\" y=\"125\" class=\"th tc\">查接觸與訊號</text><text x=\"270\" y=\"148\" class=\"ts tc\">接頭鬆、訊號弱</text><text x=\"90\" y=\"216\" class=\"tb tc\">全部、持續</text><path d=\"M16.5,232 h12 v12 h-12 Z M31.5,232 h12 v12 h-12 Z M46.5,232 h12 v12 h-12 Z M61.5,232 h12 v12 h-12 Z M16.5,247 h12 v12 h-12 Z M31.5,247 h12 v12 h-12 Z M46.5,247 h12 v12 h-12 Z M61.5,247 h12 v12 h-12 Z M16.5,262 h12 v12 h-12 Z M31.5,262 h12 v12 h-12 Z M46.5,262 h12 v12 h-12 Z M61.5,262 h12 v12 h-12 Z M16.5,277 h12 v12 h-12 Z M31.5,277 h12 v12 h-12 Z M46.5,277 h12 v12 h-12 Z M61.5,277 h12 v12 h-12 Z\" class=\"fa\"/><path d=\"M76.5,232 h12 v12 h-12 Z M91.5,232 h12 v12 h-12 Z M106.5,232 h12 v12 h-12 Z M121.5,232 h12 v12 h-12 Z M136.5,232 h12 v12 h-12 Z M151.5,232 h12 v12 h-12 Z M76.5,247 h12 v12 h-12 Z M91.5,247 h12 v12 h-12 Z M106.5,247 h12 v12 h-12 Z M121.5,247 h12 v12 h-12 Z M136.5,247 h12 v12 h-12 Z M151.5,247 h12 v12 h-12 Z M76.5,262 h12 v12 h-12 Z M91.5,262 h12 v12 h-12 Z M106.5,262 h12 v12 h-12 Z M121.5,262 h12 v12 h-12 Z M136.5,262 h12 v12 h-12 Z M151.5,262 h12 v12 h-12 Z M76.5,277 h12 v12 h-12 Z M91.5,277 h12 v12 h-12 Z M106.5,277 h12 v12 h-12 Z M121.5,277 h12 v12 h-12 Z M136.5,277 h12 v12 h-12 Z M151.5,277 h12 v12 h-12 Z\" class=\"fr\"/><text x=\"90\" y=\"315\" class=\"th tc\">查共同點</text><text x=\"90\" y=\"338\" class=\"ts tc\">交換器、電源、設定</text><text x=\"270\" y=\"216\" class=\"tb tc\">全部、時好時壞</text><path d=\"M196.5,232 h12 v12 h-12 Z M211.5,232 h12 v12 h-12 Z M256.5,232 h12 v12 h-12 Z M271.5,232 h12 v12 h-12 Z M286.5,232 h12 v12 h-12 Z M316.5,232 h12 v12 h-12 Z M331.5,232 h12 v12 h-12 Z M196.5,247 h12 v12 h-12 Z M211.5,247 h12 v12 h-12 Z M256.5,247 h12 v12 h-12 Z M271.5,247 h12 v12 h-12 Z M286.5,247 h12 v12 h-12 Z M316.5,247 h12 v12 h-12 Z M331.5,247 h12 v12 h-12 Z M196.5,262 h12 v12 h-12 Z M211.5,262 h12 v12 h-12 Z M256.5,262 h12 v12 h-12 Z M271.5,262 h12 v12 h-12 Z M286.5,262 h12 v12 h-12 Z M316.5,262 h12 v12 h-12 Z M331.5,262 h12 v12 h-12 Z M196.5,277 h12 v12 h-12 Z M211.5,277 h12 v12 h-12 Z M256.5,277 h12 v12 h-12 Z M271.5,277 h12 v12 h-12 Z M286.5,277 h12 v12 h-12 Z M316.5,277 h12 v12 h-12 Z M331.5,277 h12 v12 h-12 Z\" class=\"fa\"/><path d=\"M226.5,232 h12 v12 h-12 Z M241.5,232 h12 v12 h-12 Z M301.5,232 h12 v12 h-12 Z M226.5,247 h12 v12 h-12 Z M241.5,247 h12 v12 h-12 Z M301.5,247 h12 v12 h-12 Z M226.5,262 h12 v12 h-12 Z M241.5,262 h12 v12 h-12 Z M301.5,262 h12 v12 h-12 Z M226.5,277 h12 v12 h-12 Z M241.5,277 h12 v12 h-12 Z M301.5,277 h12 v12 h-12 Z\" class=\"fr\"/><text x=\"270\" y=\"315\" class=\"th tc\">查共用資源</text><text x=\"270\" y=\"338\" class=\"ts tc\">干擾源、頻寬、擁塞</text><rect x=\"179\" y=\"8\" width=\"2\" height=\"364\" class=\"soft\"/><rect x=\"0\" y=\"187\" width=\"360\" height=\"2\" class=\"soft\"/></svg>"
   },
   {
    "id": "instruments",
@@ -57,50 +57,43 @@
     "q": "探頭節點會隨機重開，懷疑 Wi-Fi 發射瞬間電壓掉下去。三用電錶量到 3.3 V，可以排除電源問題嗎？",
     "a": "不行。電錶顯示的數值更新慢，抓不到幾毫秒的瞬間壓降，要用示波器看電壓隨時間的變化。"
    },
-   "body": "<p>選工具先問：我想看的是<b>一個數值、隨時間變化的波形、數位訊號的內容，還是空中的無線電</b>？各工具的用途見本節的表；圖比較電錶與示波器看同一次壓降。</p>",
+   "body": "<p>選工具先問：我想看的是<b>一個數值、隨時間變化的波形、數位訊號的內容，還是空中的無線電</b>？下圖比較電錶與示波器看同一次壓降，各工具的用途見圖後的表。</p>",
    "table": {
     "head": [
      "工具",
      "看什麼",
-     "典型用途",
-     "做不到"
+     "典型用途"
     ],
     "rows": [
      [
       "三用電錶",
       "電壓（探棒並接）、電流（串進迴路）、電阻（先斷電）、導通（兩點有沒有接通）",
-      "有沒有電、短路、保險絲斷",
-      "看波形與高速變化"
+      "有沒有電、短路、保險絲斷"
      ],
      [
       "示波器",
       "電壓隨時間的波形",
-      "振盪器（產生固定節拍的元件）、雜訊、PWM 波形",
-      "同時看很多條線（通道數有限）"
+      "振盪器（產生節拍的元件）、雜訊、PWM 波形"
      ],
      [
       "邏輯分析儀",
       "多條數位線的 0／1 時序",
-      "解碼 UART、I²C、SPI",
-      "類比波形細節"
+      "解碼 UART、I²C、SPI"
      ],
      [
-      "串列埠監看（Serial Monitor，Arduino IDE 譯作串列埠監控視窗）",
+      "串列埠監看（Serial Monitor，Arduino IDE 譯作序列埠監控窗）",
       "MCU 印出的文字",
-      "程式跑到哪、讀值多少",
-      "量電氣訊號"
+      "程式跑到哪、讀值多少"
      ],
      [
       "頻譜分析儀（Spectrum Analyzer）",
       "各頻率的訊號能量",
-      "找無線干擾源，看哪個頻率有不明訊號",
-      "解讀資料內容"
+      "找無線干擾源，看哪個頻率有不明訊號"
      ],
      [
       "封包分析（Wireshark）",
       "網路封包內容",
-      "查通訊協定與連線問題",
-      "量電氣訊號"
+      "查通訊協定與連線問題"
      ]
     ]
    },
@@ -115,7 +108,7 @@
     "q": "主機放進 −25°C 的冷凍櫃幾小時後顯示低電量，拿出來回溫又恢復。電池壞了嗎？",
     "a": "不一定。鋰電池在低溫下輸出會下降。把耐低溫探頭放進去、主機留在外面，往往就解決了。"
    },
-   "body": "<p>硬體端的故障多半出在三處：電源、接線、通訊格式。下表從症狀查起；先補表裡沒列的兩種電源問題。</p><p>低溫時鋰電池能輸出的電流與電壓都會下降，回溫又恢復，看起來像「電池壞了」。一連 Wi-Fi 就重開機，多半是發射瞬間的壓降（見<a href=\"s2-12.html#instruments\">上一節的示波器圖</a>），要換能供應大電流的電源。</p><p>UART 兩端必須事先約好鮑率等格式（見<a href=\"s1-32.html#transmission\">科一 3.2〈感測訊號與通訊基礎〉</a>），不一致幾乎一定出現亂碼。</p>",
+   "body": "<p>硬體故障多半出在電源、接線或通訊格式。先看表裡沒列的兩種電源問題，其他照下表症狀查。</p><p>低溫時鋰電池的輸出電流與電壓會下降，回溫就恢復，不一定是壞了。一連 Wi-Fi 就重開機，多半是發射瞬間的壓降（見<a href=\"s2-12.html#instruments\">上一節的示波器圖</a>），換能供應大電流的電源。</p>",
    "table": {
     "head": [
      "症狀",
@@ -124,74 +117,74 @@
     ],
     "rows": [
      [
-      "串列埠收到亂碼",
-      "鮑率、資料位元、同位檢查、停止位元等格式不一致；共地不良或雜訊",
-      "對齊兩端設定，再查接線"
+      "UART：串列埠收到亂碼",
+      "鮑率、資料位元、同位檢查、停止位元不一致；共地不良或雜訊",
+      "先對齊兩端設定，再查接線"
      ],
      [
-      "串列埠完全收不到資料或感測器沒反應",
-      "接線錯：TX／RX 未交叉（TX 應接對方 RX）、未共地、電源腳接錯或接頭鬆脫",
-      "斷電後依規格書核對腳位，用三用電錶量導通與電壓"
+      "UART：收不到資料或感測器沒反應",
+      "接線錯：TX／RX 未交叉（TX 應接對方 RX）、未共地、電源腳接錯、接頭鬆脫",
+      "斷電照規格書查腳位、量導通，再上電量電壓"
      ],
      [
-      "讀值卡在固定值不變",
-      "感測器斷線、程式卡住、多顆元件共用的傳輸線（匯流排）卡住",
+      "UART：字都對，但整段漏掉",
+      "接收端來不及取走，緩衝區滿了",
+      "用 RTS、CTS 線做硬體流量控制，加大緩衝區"
+     ],
+     [
+      "UART：電腦找不到串列埠或上傳失敗",
+      "USB 線只能充電、沒裝驅動、選錯埠或板子型號；TX、RX 腳上接著模組也會上傳失敗",
+      "換能傳資料的線、裝驅動、選對埠與型號；Uno 這類板子上傳也走 TX、RX，先拔掉接著的模組"
+     ],
+     [
+      "I²C：兩顆感測器只讀到一顆",
+      "I²C 位址衝突：同一條線上兩顆用同一位址",
+      "跑位址掃描程式；用設定腳改位址或分開接線"
+     ],
+     [
+      "I²C：感測器偶爾讀不到",
+      "接頭鬆、線太長、上拉電阻太大、瞬間壓降",
+      "搖動接頭、換已知正常的元件比對，再用示波器看 SDA 波形與 VCC（供電電壓）"
+     ],
+     [
+      "I²C：快慢元件混接，慢的偶爾讀錯",
+      "共用一支時脈，速率超過最慢元件的上限",
+      "速率照最慢的；或用多工器（Multiplexer）把快慢元件、同位址的元件隔到不同通道"
+     ],
+     [
+      "SPI：線拉長後偶爾讀錯，示波器看到時脈過衝振盪",
+      "線長了，訊號在末端反彈（振鈴）",
+      "源頭串小電阻（終端電阻 Termination Resistor 的一種）做阻抗匹配、縮短走線或降時脈"
+     ],
+     [
+      "電源：讀值隨壓縮機啟停跳動",
+      "若已用差動或屏蔽線，雜訊多半從電源線進來",
+      "電源線進機殼處裝電源雜訊濾波器：外殼貼金屬面、接地線要短，濾前與濾後的線分開走"
+     ],
+     [
+      "電源：單板電腦重開、檔案損壞、低電壓警示",
+      "電源供應器額定電流不夠，或線太細太長",
+      "換符合官方建議電流的供應器與短而粗的線，耗電周邊另外供電；關機用指令，不直接拔電"
+     ],
+     [
+      "讀值與影像：讀值卡在固定值",
+      "斷線、程式卡住、共用的傳輸線（匯流排）卡住",
       "看串列埠紀錄、查接線、重新上電"
      ],
      [
-      "讀值異常或偶爾不準",
+      "讀值與影像：讀值異常或偶爾不準",
       "超出量測範圍、感測器老化、未校正、環境干擾",
-      "先對照規格書範圍，再校正或更換、過濾離群值；加大網路頻寬或換 ADC 位元數都不對症（見<a href=\"s1-31.html#spec-curves\">科一 3.1〈感測技術基礎〉</a>）"
+      "對照規格書範圍，再校正或更換、過濾離群值；加大頻寬或換 ADC 位元數都不對症（見<a href=\"s1-31.html#spec-curves\">科一 3.1〈感測技術基礎〉</a>）"
      ],
      [
-      "兩顆 I²C 感測器只讀到一顆",
-      "I²C 位址衝突：同一條線上兩顆用同一位址",
-      "執行掃描程式列出線上有哪些位址；用元件上的設定腳改位址，或分開接線"
+      "讀值與影像：影像辨識突然變差",
+      "鏡頭結霜、起霧、髒污，或換照明後偏色、出現橫條（資料品質問題）",
+      "先看原始影像再動模型：清潔或加熱除霧、固定曝光與白平衡；環境真的變了才重新訓練"
      ],
      [
-      "I²C 感測器偶爾讀不到",
-      "接頭鬆動、線太長或上拉電阻太大、瞬間壓降",
-      "搖動接頭測試、換已知正常的元件比對，再用示波器看 SDA 波形與 VCC（供電電壓）"
-     ],
-     [
-      "讀值隨壓縮機啟停跳動，訊號線已用差動或屏蔽",
-      "雜訊沿電源線進來",
-      "在電源線進機殼處裝電源雜訊濾波器：外殼貼金屬面、接地線要短，濾前與濾後的線分開走"
-     ],
-     [
-      "I²C 上快慢元件混接，慢的那顆偶爾讀錯",
-      "共用一支時脈，速率超過最慢元件的上限",
-      "照最慢的元件設定速率；或用 I²C 多工器（Multiplexer）把快慢元件隔到不同通道，主控切到哪個通道就用那邊的速率（位址相同的元件也能靠它分開）"
-     ],
-     [
-      "SPI 線拉長後偶爾讀錯，示波器上時脈邊緣有過衝與振盪",
-      "線長了訊號在末端反彈（振鈴）",
-      "在訊號源頭串一顆小電阻（典型數十歐姆，屬於終端電阻 Termination Resistor 的一種）做阻抗匹配、縮短走線，必要時降時脈"
-     ],
-     [
-      "UART 收到的字都對，但整段漏掉",
-      "接收端來不及取走，緩衝區滿了",
-      "加 RTS、CTS 兩條線啟用硬體流量控制，並加大緩衝區；亂碼才是格式不一致"
-     ],
-     [
-      "影像辨識突然變差，畫面偏色、模糊或出現橫條",
-      "鏡頭結霜、起霧或髒污；照明更換後偏色或出現橫條（資料品質問題）",
-      "先看原始影像再動模型：清潔或加熱除霧、固定曝光與白平衡；環境確實變了，才用新影像重新訓練"
-     ],
-     [
-      "開發板接上電腦，開發工具找不到串列埠（Arduino IDE 譯作「序列埠」）或上傳失敗",
-      "USB 線只能充電、驅動程式沒裝、選錯串列埠或板子型號；上傳失敗也可能是 TX、RX 腳上接著模組",
-      "換能傳資料的 USB 線、裝驅動，選對串列埠與板子型號；Uno 這類上傳與 TX、RX 共用的板子，上傳前先拔掉接在這兩支腳上的模組"
-     ],
-     [
-      "單板電腦偶爾自己重開或檔案損壞，出現低電壓警示",
-      "電源供應不足：電源供應器（俗稱變壓器）額定電流不夠，或線太細太長",
-      "換符合官方建議電流的電源供應器與短而粗的線，耗電的周邊另外供電；關機要用指令，不要直接拔電"
-     ],
-     [
-      "門式 RFID 讀寫器漏讀部分貨箱",
-      "移動太快、標籤重疊或方向不對、貼在金屬或含水物上，或天線接線、功率設定有問題",
-      "放慢通過速度、調整標籤位置與方向，檢查天線接線與功率；先確認標籤本身沒壞"
+      "讀值與影像：門式 RFID 漏讀貨箱",
+      "移動太快、標籤重疊或方向不對、貼在金屬或含水物上、天線接線或功率有問題",
+      "先確認標籤沒壞；放慢通過、調整標籤位置與方向，檢查天線與功率"
      ]
     ]
    },
@@ -207,14 +200,20 @@
     "q": "探頭的 RSSI 有 −55 dBm，資料卻一直重傳。訊號這麼強，還可能是無線的問題嗎？",
     "a": "可能。若周圍雜訊高達 −60 dBm，訊號只高出雜訊 5 dB，還是聽不清楚。"
    },
-   "body": "<p><b>RSSI（Received Signal Strength Indicator）</b>表示接收到的訊號多強，常見單位是 dBm（以 1 毫瓦為基準）。收到的訊號通常遠小於 1 毫瓦，所以多是負數，越接近 0 越強，−50 比 −90 強。<b>SNR（Signal-to-Noise Ratio，訊噪比）</b>則是訊號比背景雜訊高出多少：訊號 −60 dBm、雜訊 −90 dBm，SNR＝−60 −（−90）＝30 dB（dB 是對數刻度，兩個功率相除在 dB 裡就變成相減）。</p><p>這就像在吵雜的餐廳講話：聲音大（RSSI 高）不一定聽得清楚，要比周圍噪音大得夠多（SNR 高）才行。所以<b>訊號強，不代表連線品質好</b>。</p><p>不同技術各有弱點：</p><ul><li>紅外線：怕遮擋（要直線視線）和強烈環境光，但不受 Wi-Fi 干擾。</li><li>UHF RFID：怕金屬與含水物（見<a href=\"s1-22.html#rfid-nfc\">2.2〈常見通訊協定與網路層技術〉</a>）。</li><li>2.4GHz：頻段擁擠，容易互相干擾。</li><li>多台同時發送：會碰撞（collision），要錯開時間（例如每台先等一段隨機長度的延遲再送，稱為<b>隨機退避</b>，Random Backoff）或換頻道；有些題目把這種多台同時搶送也叫「高併發」，和後端湧入大量訊息不同；加大功率、換天線沒用（見<a href=\"s1-22.html#wireless-map\">2.2〈常見通訊協定與網路層技術〉</a>）。</li></ul><p>鏈路品質會隨天氣與遮擋起伏，頻率很高的電波（毫米波、衛星鏈路）遇大雨會明顯衰減，稱為<b>雨衰</b>（Rain Fade）。可用的傳輸量變小時，固定位元率的影像會破圖、停格；對策是讓資料量跟著鏈路走，自動調降解析度、幀率或位元率，先求連續、再求清晰。</p>",
-   "svg": "<svg viewBox=\"0 0 600 304\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"同一條 dBm 刻度上比較兩顆探頭：甲訊號 −55 dBm、雜訊 −60 dBm，SNR 只有 5 dB；乙訊號 −75 dBm、雜訊 −100 dBm，SNR 25 dB。甲的訊號比較強，卻是乙聽得比較清楚\"><defs><marker id=\"s2-12-5-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><text class=\"th tc\" x=\"300\" y=\"24\">甲的訊號比較強，卻是乙聽得比較清楚</text><line class=\"ln\" x1=\"70\" y1=\"54\" x2=\"70\" y2=\"246\"/><line class=\"ln\" x1=\"66\" y1=\"60\" x2=\"74\" y2=\"60\"/><text class=\"ts\" x=\"58\" y=\"65\" text-anchor=\"end\">−50</text><line class=\"ln\" x1=\"66\" y1=\"96\" x2=\"74\" y2=\"96\"/><text class=\"ts\" x=\"58\" y=\"101\" text-anchor=\"end\">−60</text><line class=\"ln\" x1=\"66\" y1=\"132\" x2=\"74\" y2=\"132\"/><text class=\"ts\" x=\"58\" y=\"137\" text-anchor=\"end\">−70</text><line class=\"ln\" x1=\"66\" y1=\"168\" x2=\"74\" y2=\"168\"/><text class=\"ts\" x=\"58\" y=\"173\" text-anchor=\"end\">−80</text><line class=\"ln\" x1=\"66\" y1=\"204\" x2=\"74\" y2=\"204\"/><text class=\"ts\" x=\"58\" y=\"209\" text-anchor=\"end\">−90</text><line class=\"ln\" x1=\"66\" y1=\"240\" x2=\"74\" y2=\"240\"/><text class=\"ts\" x=\"58\" y=\"245\" text-anchor=\"end\">−100</text><text class=\"ts\" x=\"20\" y=\"44\">越接近 0 越強</text><text class=\"ts\" x=\"20\" y=\"268\">（dBm）</text><text class=\"th tc\" x=\"170\" y=\"70\">甲</text><rect class=\"bad\" x=\"100\" y=\"78\" width=\"140\" height=\"18\"/><line class=\"la\" x1=\"100\" y1=\"78\" x2=\"240\" y2=\"78\"/><line class=\"ln dash\" x1=\"100\" y1=\"96\" x2=\"240\" y2=\"96\"/><text class=\"t\" x=\"250\" y=\"76\">訊號 −55</text><text class=\"t\" x=\"250\" y=\"112\">雜訊 −60</text><text class=\"tb\" x=\"100\" y=\"130\">SNR 只有 5 dB</text><text class=\"th tc\" x=\"430\" y=\"142\">乙</text><rect class=\"ok\" x=\"360\" y=\"150\" width=\"140\" height=\"90\"/><line class=\"la\" x1=\"360\" y1=\"150\" x2=\"500\" y2=\"150\"/><line class=\"ln dash\" x1=\"360\" y1=\"240\" x2=\"500\" y2=\"240\"/><line class=\"la\" x1=\"384\" y1=\"154\" x2=\"384\" y2=\"236\" marker-start=\"url(#s2-12-5-arr)\" marker-end=\"url(#s2-12-5-arr)\"/><text class=\"tb\" x=\"400\" y=\"201\">SNR 25 dB</text><text class=\"t\" x=\"510\" y=\"156\">訊號 −75</text><text class=\"t\" x=\"510\" y=\"246\">雜訊 −100</text><text class=\"t tc\" x=\"300\" y=\"294\">SNR(dB) = 訊號 − 雜訊；越高越清楚</text></svg>",
+   "body": "<p><b>RSSI（Received Signal Strength Indicator）</b>表示接收到的訊號多強，常見單位是 dBm（以 1 毫瓦為基準）。收到的訊號通常遠小於 1 毫瓦，所以多是負數，越接近 0 越強，−50 比 −90 強。<b>SNR（Signal-to-Noise Ratio，訊噪比）</b>則是訊號比背景雜訊高出多少：訊號 −60 dBm、雜訊 −90 dBm，SNR＝−60 −（−90）＝30 dB。</p><p>這就像在吵雜的餐廳講話：聲音大（RSSI 高）不一定聽得清楚，要比周圍噪音大得夠多（SNR 高）才行。所以<b>訊號強，不代表連線品質好</b>。</p>",
+   "after": "<p>不同技術各有弱點：</p><ul><li>紅外線：怕遮擋（要直線視線）和強烈環境光，但不受 Wi-Fi 干擾。</li><li>UHF RFID：怕金屬與含水物（見<a href=\"s1-22.html#rfid-nfc\">2.2〈常見通訊協定與網路層技術〉</a>）。</li><li>2.4GHz：頻段擁擠，容易互相干擾。</li></ul><p><b>多台同時發送</b>會碰撞（collision），要換頻道或錯開時間，例如每台先等一段隨機長度的延遲再送，稱為<b>隨機退避</b>（Random Backoff）；加大功率、換天線沒用（見<a href=\"s1-22.html#wireless-map\">2.2〈常見通訊協定與網路層技術〉</a>）。有些題目把這種搶送也叫「高併發」，和後端湧入大量訊息不同。</p><p>無線鏈路的品質會隨天氣與遮擋起伏，頻率很高的電波（毫米波、衛星鏈路）遇大雨會明顯衰減，稱為<b>雨衰</b>（Rain Fade）。能傳的資料量變小時，影像照原本的量硬送就會破圖、停格；對策是自動調降解析度、幀率或位元率（每秒資料量），先求連續、再求清晰。</p>",
+   "flow": [
+    "body",
+    "fig",
+    "after"
+   ],
+   "svg": "<svg viewBox=\"0 0 600 304\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"同一條 dBm 刻度上比較兩顆探頭：甲訊號 −55 dBm、雜訊 −60 dBm，SNR 只有 5 dB；乙訊號 −75 dBm、雜訊 −100 dBm，SNR 25 dB。甲的訊號比較強，卻是乙聽得比較清楚\"><defs><marker id=\"s2-12-5-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><text class=\"th tc\" x=\"300\" y=\"24\">甲的訊號比較強，卻是乙聽得比較清楚</text><line class=\"ln\" x1=\"70\" y1=\"54\" x2=\"70\" y2=\"246\"/><line class=\"ln\" x1=\"66\" y1=\"60\" x2=\"74\" y2=\"60\"/><text class=\"ts\" x=\"58\" y=\"65\" text-anchor=\"end\">−50</text><line class=\"ln\" x1=\"66\" y1=\"96\" x2=\"74\" y2=\"96\"/><text class=\"ts\" x=\"58\" y=\"101\" text-anchor=\"end\">−60</text><line class=\"ln\" x1=\"66\" y1=\"132\" x2=\"74\" y2=\"132\"/><text class=\"ts\" x=\"58\" y=\"137\" text-anchor=\"end\">−70</text><line class=\"ln\" x1=\"66\" y1=\"168\" x2=\"74\" y2=\"168\"/><text class=\"ts\" x=\"58\" y=\"173\" text-anchor=\"end\">−80</text><line class=\"ln\" x1=\"66\" y1=\"204\" x2=\"74\" y2=\"204\"/><text class=\"ts\" x=\"58\" y=\"209\" text-anchor=\"end\">−90</text><line class=\"ln\" x1=\"66\" y1=\"240\" x2=\"74\" y2=\"240\"/><text class=\"ts\" x=\"58\" y=\"245\" text-anchor=\"end\">−100</text><text class=\"ts\" x=\"20\" y=\"44\">越接近 0 越強</text><text class=\"ts\" x=\"20\" y=\"268\">（dBm）</text><text class=\"th tc\" x=\"170\" y=\"70\">甲</text><rect class=\"bad\" x=\"100\" y=\"78\" width=\"140\" height=\"18\"/><line class=\"la\" x1=\"100\" y1=\"78\" x2=\"240\" y2=\"78\"/><line class=\"ln dash\" x1=\"100\" y1=\"96\" x2=\"240\" y2=\"96\"/><text class=\"t\" x=\"250\" y=\"76\">訊號 −55</text><text class=\"t\" x=\"250\" y=\"112\">雜訊 −60</text><text class=\"tb\" x=\"100\" y=\"130\">SNR 只有 5 dB</text><text class=\"th tc\" x=\"430\" y=\"142\">乙</text><rect class=\"ok\" x=\"360\" y=\"150\" width=\"140\" height=\"90\"/><line class=\"la\" x1=\"360\" y1=\"150\" x2=\"500\" y2=\"150\"/><line class=\"ln dash\" x1=\"360\" y1=\"240\" x2=\"500\" y2=\"240\"/><line class=\"la\" x1=\"384\" y1=\"154\" x2=\"384\" y2=\"236\" marker-start=\"url(#s2-12-5-arr)\" marker-end=\"url(#s2-12-5-arr)\"/><text class=\"tb\" x=\"400\" y=\"201\">SNR 25 dB</text><text class=\"t\" x=\"510\" y=\"156\">訊號 −75</text><text class=\"t\" x=\"510\" y=\"246\">雜訊 −100</text><text class=\"t tc\" x=\"300\" y=\"294\">SNR(dB) = 訊號 − 雜訊；越高越清楚</text></svg>",
    "caption": "同一條 dBm 刻度上比較兩顆探頭：甲的 RSSI 比乙強 20 dB，卻只比雜訊高 5 dB；乙比較弱，但高出雜訊 25 dB。",
    "more": {
     "label": "怎麼改善訊號",
     "body": "<p>改善時先查天線、遮擋與干擾，再調整位置或頻道，也可以換較合適的天線。訊號單純太弱、覆蓋不夠時，可加中繼器或訊號增強器；若是雜訊高（SNR 低），增強器可能連雜訊一起放大，幫助有限。提高發射功率會增加耗電，也可能干擾別人。</p>"
    },
-   "svgm": "<svg viewBox=\"0 0 360 344\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"同一條 dBm 刻度上比較兩顆探頭：甲訊號 −55 dBm、雜訊 −60 dBm，SNR 只有 5 dB；乙訊號 −75 dBm、雜訊 −100 dBm，SNR 25 dB。甲的訊號比較強，卻是乙聽得比較清楚\"><defs><marker id=\"s2-12-5-m-a\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><text class=\"th tc\" x=\"180\" y=\"22\">甲的訊號比較強，卻是乙聽得比較清楚</text><text x=\"8\" y=\"50\">越接近 0 越強</text><g class=\"ln\"><line x1=\"54\" y1=\"64\" x2=\"54\" y2=\"276\"/><line x1=\"50\" y1=\"70\" x2=\"58\" y2=\"70\"/><line x1=\"50\" y1=\"110\" x2=\"58\" y2=\"110\"/><line x1=\"50\" y1=\"150\" x2=\"58\" y2=\"150\"/><line x1=\"50\" y1=\"190\" x2=\"58\" y2=\"190\"/><line x1=\"50\" y1=\"230\" x2=\"58\" y2=\"230\"/><line x1=\"50\" y1=\"270\" x2=\"58\" y2=\"270\"/></g><text x=\"16\" y=\"75\">−50</text><text x=\"16\" y=\"115\">−60</text><text x=\"16\" y=\"155\">−70</text><text x=\"16\" y=\"195\">−80</text><text x=\"16\" y=\"235\">−90</text><text x=\"8\" y=\"275\">−100</text><text x=\"8\" y=\"300\">（dBm）</text><text class=\"th tc\" x=\"89\" y=\"82\">甲</text><rect class=\"bad\" x=\"64\" y=\"90\" width=\"50\" height=\"20\"/><line class=\"la\" x1=\"64\" y1=\"90\" x2=\"114\" y2=\"90\"/><line class=\"ln dash\" x1=\"64\" y1=\"110\" x2=\"114\" y2=\"110\"/><text x=\"120\" y=\"88\">訊號 −55</text><text x=\"120\" y=\"126\">雜訊 −60</text><text class=\"tb\" x=\"64\" y=\"152\">SNR 只有 5 dB</text><text class=\"th tc\" x=\"236\" y=\"162\">乙</text><rect class=\"ok\" x=\"196\" y=\"170\" width=\"76\" height=\"100\"/><line class=\"la\" x1=\"196\" y1=\"170\" x2=\"272\" y2=\"170\"/><line class=\"ln dash\" x1=\"196\" y1=\"270\" x2=\"272\" y2=\"270\"/><line class=\"la\" x1=\"206\" y1=\"174\" x2=\"206\" y2=\"266\" marker-start=\"url(#s2-12-5-m-a)\" marker-end=\"url(#s2-12-5-m-a)\"/><text class=\"tb tc\" x=\"242\" y=\"216\">SNR</text><text class=\"tb tc\" x=\"242\" y=\"238\">25 dB</text><text x=\"278\" y=\"176\">訊號 −75</text><text x=\"278\" y=\"276\">雜訊 −100</text><text class=\"tc\" x=\"180\" y=\"332\">SNR(dB) = 訊號 − 雜訊；越高越清楚</text></svg>"
+   "svgm": "<svg viewBox=\"0 0 360 344\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"同一條 dBm 刻度上比較兩顆探頭：甲訊號 −55 dBm、雜訊 −60 dBm，SNR 只有 5 dB；乙訊號 −75 dBm、雜訊 −100 dBm，SNR 25 dB。甲的訊號比較強，卻是乙聽得比較清楚\"><defs><marker id=\"s2-12-5-m-a\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><text class=\"th tc\" x=\"180\" y=\"22\">甲的訊號比較強，卻是乙聽得比較清楚</text><text x=\"8\" y=\"50\">越接近 0 越強</text><g class=\"ln\"><line x1=\"54\" y1=\"64\" x2=\"54\" y2=\"276\"/><line x1=\"50\" y1=\"70\" x2=\"58\" y2=\"70\"/><line x1=\"50\" y1=\"110\" x2=\"58\" y2=\"110\"/><line x1=\"50\" y1=\"150\" x2=\"58\" y2=\"150\"/><line x1=\"50\" y1=\"190\" x2=\"58\" y2=\"190\"/><line x1=\"50\" y1=\"230\" x2=\"58\" y2=\"230\"/><line x1=\"50\" y1=\"270\" x2=\"58\" y2=\"270\"/></g><text x=\"16\" y=\"75\">−50</text><text x=\"16\" y=\"115\">−60</text><text x=\"16\" y=\"155\">−70</text><text x=\"16\" y=\"195\">−80</text><text x=\"16\" y=\"235\">−90</text><text x=\"8\" y=\"275\">−100</text><text x=\"8\" y=\"300\">（dBm）</text><text class=\"th tc\" x=\"89\" y=\"82\">甲</text><rect class=\"bad\" x=\"64\" y=\"90\" width=\"50\" height=\"20\"/><line class=\"la\" x1=\"64\" y1=\"90\" x2=\"114\" y2=\"90\"/><line class=\"ln dash\" x1=\"64\" y1=\"110\" x2=\"114\" y2=\"110\"/><text x=\"120\" y=\"88\">訊號 −55</text><text x=\"120\" y=\"126\">雜訊 −60</text><text class=\"tb\" x=\"64\" y=\"152\">SNR 只有 5 dB</text><text class=\"th tc\" x=\"236\" y=\"162\">乙</text><rect class=\"ok\" x=\"196\" y=\"170\" width=\"76\" height=\"100\"/><line class=\"la\" x1=\"196\" y1=\"170\" x2=\"272\" y2=\"170\"/><line class=\"ln dash\" x1=\"196\" y1=\"270\" x2=\"272\" y2=\"270\"/><line class=\"la\" x1=\"206\" y1=\"174\" x2=\"206\" y2=\"266\" marker-start=\"url(#s2-12-5-m-a)\" marker-end=\"url(#s2-12-5-m-a)\"/><text class=\"tb tc\" x=\"242\" y=\"216\">SNR</text><text class=\"tb tc\" x=\"242\" y=\"238\">25 dB</text><text x=\"278\" y=\"176\">訊號 −75</text><text x=\"278\" y=\"276\">雜訊 −100</text><text class=\"tc\" x=\"180\" y=\"332\">SNR(dB) = 訊號 − 雜訊；越高越清楚</text></svg>"
   },
   {
    "id": "network-layers",
@@ -224,7 +223,7 @@
     "a": "先查通往外面的出口。同一間倉庫通、出不去，就 ping 路由器：它不回，問題在倉庫自己的網路；它有回，再往外查對外線路與平台。"
    },
    "body": "<p>先認三個名詞。<b>DNS</b> 像通訊錄，把網域名稱翻成 IP。<b>DHCP</b> 像飯店櫃台發房卡，替新設備自動配發 IP 與相關設定。<b>閘道</b>（default gateway）是區域網路通往外面的出口，通常就是路由器，和負責翻譯協定的 IoT 閘道器不同。常見服務的 port：MQTT 1883（加 TLS 常用 8883）、HTTP 80、HTTPS 443、SSH 22、DNS 53。</p><p>網路問題也是分段排查，順序是：本機有 IP → IP 連得到 → 名稱解析得到 → 服務 port 開著 → 應用層登入正常。下層通了，才值得查上層。每個指令只回答一個問題（見下圖與表）。登入成功卻被拒絕發布某個主題，問題在授權（ACL，見<a href=\"s2-13.html#transport-security\">1-3〈物聯網資訊安全〉</a>）。</p>",
-   "svg": "<svg viewBox=\"0 0 600 352\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"每個網路指令走到多深：ipconfig 只看本機，ping 路由器只到路由器，ping Broker 只碰到 Broker 的作業系統，nslookup 問的是另一台 DNS 伺服器，nc 穿過 port 1883 就停，MQTT 登入才到帳密憑證。所以 ping 通 ≠ MQTT 可用；nc 連上 1883 只是門開著，還沒登入\"><defs><marker id=\"s2-12-6-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><text class=\"tb tc\" x=\"406.5\" y=\"20\">Broker 主機</text><polyline class=\"ln\" points=\"218,34 218,28 595,28 595,34\"/><text class=\"tb tc\" x=\"126\" y=\"58\">本機</text><text class=\"tb tc\" x=\"184\" y=\"58\">路由器</text><text class=\"tb tc\" x=\"264\" y=\"58\">作業系統</text><text class=\"tb tc\" x=\"359\" y=\"58\">port 1883</text><text class=\"tb tc\" x=\"454\" y=\"58\">MQTT 服務</text><text class=\"tb tc\" x=\"549\" y=\"58\">帳密憑證</text><text class=\"tb\" x=\"4\" y=\"98\">ipconfig</text><rect class=\"acc\" x=\"102\" y=\"72\" width=\"48\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"156\" y=\"72\" width=\"56\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"218\" y=\"72\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"313\" y=\"72\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"408\" y=\"72\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"503\" y=\"72\" width=\"92\" height=\"40\" rx=\"6\"/><text class=\"t tc\" x=\"126\" y=\"98\">本機</text><text class=\"tb\" x=\"4\" y=\"144\">ping 路由器</text><rect class=\"acc\" x=\"102\" y=\"118\" width=\"48\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"156\" y=\"118\" width=\"56\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"218\" y=\"118\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"313\" y=\"118\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"408\" y=\"118\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"503\" y=\"118\" width=\"92\" height=\"40\" rx=\"6\"/><line class=\"la\" x1=\"126\" y1=\"138\" x2=\"184\" y2=\"138\" marker-end=\"url(#s2-12-6-arr)\"/><text class=\"tb\" x=\"4\" y=\"190\">ping Broker</text><rect class=\"acc\" x=\"102\" y=\"164\" width=\"48\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"156\" y=\"164\" width=\"56\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"218\" y=\"164\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"313\" y=\"164\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"408\" y=\"164\" width=\"187\" height=\"40\" rx=\"6\"/><text class=\"tb tc\" x=\"501.5\" y=\"190\">ping 通 ≠ MQTT 可用</text><line class=\"la\" x1=\"126\" y1=\"184\" x2=\"304\" y2=\"184\" marker-end=\"url(#s2-12-6-arr)\"/><text class=\"tb\" x=\"4\" y=\"236\">nslookup</text><rect class=\"acc\" x=\"102\" y=\"210\" width=\"48\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"156\" y=\"210\" width=\"56\" height=\"40\" rx=\"6\"/><rect class=\"box\" x=\"218\" y=\"210\" width=\"377\" height=\"40\" rx=\"6\"/><text class=\"tb tc\" x=\"416.5\" y=\"236\">DNS 伺服器（另一台機器）</text><line class=\"la\" x1=\"126\" y1=\"230\" x2=\"236\" y2=\"230\" marker-end=\"url(#s2-12-6-arr)\"/><text class=\"tb\" x=\"4\" y=\"282\">nc 1883</text><rect class=\"acc\" x=\"102\" y=\"256\" width=\"48\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"156\" y=\"256\" width=\"56\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"218\" y=\"256\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"313\" y=\"256\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"408\" y=\"256\" width=\"187\" height=\"40\" rx=\"6\"/><text class=\"tb tc\" x=\"501.5\" y=\"282\">門開著，還沒登入</text><line class=\"la\" x1=\"126\" y1=\"276\" x2=\"399\" y2=\"276\" marker-end=\"url(#s2-12-6-arr)\"/><text class=\"tb\" x=\"4\" y=\"328\">MQTT 登入</text><rect class=\"acc\" x=\"102\" y=\"302\" width=\"48\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"156\" y=\"302\" width=\"56\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"218\" y=\"302\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"313\" y=\"302\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"408\" y=\"302\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"503\" y=\"302\" width=\"92\" height=\"40\" rx=\"6\"/><line class=\"la\" x1=\"126\" y1=\"322\" x2=\"549\" y2=\"322\" marker-end=\"url(#s2-12-6-arr)\"/></svg>",
+   "svg": "<svg viewBox=\"0 0 600 352\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"每個網路指令走到多深：ipconfig 只看本機，ping 路由器只到路由器，ping Broker 只碰到 Broker 的作業系統，nslookup 問的是另一台 DNS 伺服器，nc 穿過 port 1883 就停，MQTT 登入才到帳密憑證。所以 ping 通 ≠ MQTT 可用；nc 連上 1883 只是門開著，還沒登入\"><defs><marker id=\"s2-12-6-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><text class=\"tb tc\" x=\"406.5\" y=\"20\">Broker 主機</text><polyline class=\"ln\" points=\"218,34 218,28 595,28 595,34\"/><text class=\"tb tc\" x=\"126\" y=\"58\">本機</text><text class=\"tb tc\" x=\"184\" y=\"58\">路由器</text><text class=\"tb tc\" x=\"264\" y=\"58\">作業系統</text><text class=\"tb tc\" x=\"359\" y=\"58\">port 1883</text><text class=\"tb tc\" x=\"454\" y=\"58\">MQTT 服務</text><text class=\"tb tc\" x=\"549\" y=\"58\">帳密憑證</text><text class=\"tb\" x=\"4\" y=\"98\">ipconfig</text><rect class=\"acc\" x=\"102\" y=\"72\" width=\"48\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"156\" y=\"72\" width=\"56\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"218\" y=\"72\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"313\" y=\"72\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"408\" y=\"72\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"503\" y=\"72\" width=\"92\" height=\"40\" rx=\"6\"/><line class=\"la\" x1=\"110\" y1=\"92\" x2=\"142\" y2=\"92\" marker-end=\"url(#s2-12-6-arr)\"/><text class=\"tb\" x=\"4\" y=\"144\">ping 路由器</text><rect class=\"acc\" x=\"102\" y=\"118\" width=\"48\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"156\" y=\"118\" width=\"56\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"218\" y=\"118\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"313\" y=\"118\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"408\" y=\"118\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"503\" y=\"118\" width=\"92\" height=\"40\" rx=\"6\"/><line class=\"la\" x1=\"110\" y1=\"138\" x2=\"204\" y2=\"138\" marker-end=\"url(#s2-12-6-arr)\"/><text class=\"tb\" x=\"4\" y=\"190\">ping Broker</text><rect class=\"acc\" x=\"102\" y=\"164\" width=\"48\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"156\" y=\"164\" width=\"56\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"218\" y=\"164\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"313\" y=\"164\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"408\" y=\"164\" width=\"187\" height=\"40\" rx=\"6\"/><text class=\"tb tc\" x=\"501.5\" y=\"190\">ping 通 ≠ MQTT 可用</text><line class=\"la\" x1=\"110\" y1=\"184\" x2=\"302\" y2=\"184\" marker-end=\"url(#s2-12-6-arr)\"/><text class=\"tb\" x=\"4\" y=\"236\">nslookup</text><rect class=\"acc\" x=\"102\" y=\"210\" width=\"48\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"156\" y=\"210\" width=\"56\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"258\" y=\"210\" width=\"92\" height=\"40\" rx=\"6\"/><text class=\"tb\" x=\"362\" y=\"236\">DNS 伺服器（另一台機器）</text><line class=\"la\" x1=\"110\" y1=\"230\" x2=\"342\" y2=\"230\" marker-end=\"url(#s2-12-6-arr)\"/><text class=\"tb\" x=\"4\" y=\"282\">nc 1883</text><rect class=\"acc\" x=\"102\" y=\"256\" width=\"48\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"156\" y=\"256\" width=\"56\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"218\" y=\"256\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"313\" y=\"256\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"soft\" x=\"408\" y=\"256\" width=\"187\" height=\"40\" rx=\"6\"/><text class=\"tb tc\" x=\"501.5\" y=\"282\">門開著，沒登入</text><line class=\"la\" x1=\"110\" y1=\"276\" x2=\"397\" y2=\"276\" marker-end=\"url(#s2-12-6-arr)\"/><text class=\"tb\" x=\"4\" y=\"328\">MQTT 登入</text><rect class=\"acc\" x=\"102\" y=\"302\" width=\"48\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"156\" y=\"302\" width=\"56\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"218\" y=\"302\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"313\" y=\"302\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"408\" y=\"302\" width=\"92\" height=\"40\" rx=\"6\"/><rect class=\"acc\" x=\"503\" y=\"302\" width=\"92\" height=\"40\" rx=\"6\"/><line class=\"la\" x1=\"110\" y1=\"322\" x2=\"587\" y2=\"322\" marker-end=\"url(#s2-12-6-arr)\"/></svg>",
    "caption": "六個檢查都從本機（閘道器）出發，藍色格是它實際碰到的地方。",
    "table": {
     "head": [
@@ -234,7 +233,7 @@
     ],
     "rows": [
      [
-      "ipconfig /all（Windows）；Linux 用 ip addr 看 IP、ip route 看閘道、/etc/resolv.conf 看 DNS（Ubuntu 等可用 resolvectl status）",
+      "ipconfig /all（Windows）；Linux 用 ip addr 看 IP、ip route 看閘道",
       "我拿到什麼 IP、閘道、DNS？",
       "169.254.x.x 是沒從 DHCP 拿到位址時自己配的，先查 DHCP"
      ],
@@ -269,7 +268,7 @@
     "label": "Wi-Fi 連不上的檢查",
     "body": "<p>Wi-Fi 連不上時，先查 SSID（網路名稱）與密碼、訊號強度、DHCP 能否發出 IP，以及頻段；多數 ESP32、ESP8266（常見的 Wi-Fi 開發晶片）只支援 2.4GHz，連不上 5GHz 的網路。</p>"
    },
-   "svgm": "<svg viewBox=\"0 0 360 488\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"每個網路指令走到多深：ipconfig 只看本機，ping 路由器只到路由器，ping Broker 只碰到 Broker 的作業系統，nslookup 問的是另一台 DNS 伺服器，nc 穿過 port 1883 就停，MQTT 登入才到帳密憑證。所以 ping 通 ≠ MQTT 可用；nc 連上 1883 只是門開著，還沒登入\"><defs><marker id=\"s2-12-6-m-a\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><text class=\"tb tc\" x=\"222.5\" y=\"20\">Broker 主機</text><polyline class=\"ln\" points=\"102,34 102,28 343,28 343,34\"/><g class=\"tb tc\"><text x=\"27\" y=\"66\">本機</text><text x=\"74\" y=\"66\">路由器</text><text x=\"127\" y=\"56\">作業</text><text x=\"127\" y=\"76\">系統</text><text x=\"180\" y=\"56\">port</text><text x=\"180\" y=\"76\">1883</text><text x=\"241\" y=\"56\">MQTT</text><text x=\"241\" y=\"76\">服務</text><text x=\"310\" y=\"56\">帳密</text><text x=\"310\" y=\"76\">憑證</text></g><text class=\"tb\" x=\"8\" y=\"100\">ipconfig</text><rect class=\"acc\" x=\"8\" y=\"108\" width=\"38\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"49\" y=\"108\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"102\" y=\"108\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"155\" y=\"108\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"208\" y=\"108\" width=\"66\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"277\" y=\"108\" width=\"66\" height=\"36\" rx=\"6\"/><text class=\"tc\" x=\"27\" y=\"132\">本機</text><text class=\"tb\" x=\"8\" y=\"166\">ping 路由器</text><rect class=\"acc\" x=\"8\" y=\"174\" width=\"38\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"49\" y=\"174\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"102\" y=\"174\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"155\" y=\"174\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"208\" y=\"174\" width=\"66\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"277\" y=\"174\" width=\"66\" height=\"36\" rx=\"6\"/><line class=\"la\" x1=\"27\" y1=\"192\" x2=\"74\" y2=\"192\" marker-end=\"url(#s2-12-6-m-a)\"/><text class=\"tb\" x=\"8\" y=\"232\">ping Broker</text><rect class=\"acc\" x=\"8\" y=\"240\" width=\"38\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"49\" y=\"240\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"102\" y=\"240\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"155\" y=\"240\" width=\"188\" height=\"36\" rx=\"6\"/><text class=\"tb tc\" x=\"249\" y=\"264\">ping 通 ≠ MQTT 可用</text><line class=\"la\" x1=\"27\" y1=\"258\" x2=\"146\" y2=\"258\" marker-end=\"url(#s2-12-6-m-a)\"/><text class=\"tb\" x=\"8\" y=\"298\">nslookup</text><rect class=\"acc\" x=\"8\" y=\"306\" width=\"38\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"49\" y=\"306\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"box\" x=\"102\" y=\"306\" width=\"241\" height=\"36\" rx=\"6\"/><text class=\"tb tc\" x=\"222.5\" y=\"330\">DNS 伺服器（另一台機器）</text><line class=\"la\" x1=\"27\" y1=\"324\" x2=\"114\" y2=\"324\" marker-end=\"url(#s2-12-6-m-a)\"/><text class=\"tb\" x=\"8\" y=\"364\">nc 1883</text><rect class=\"acc\" x=\"8\" y=\"372\" width=\"38\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"49\" y=\"372\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"102\" y=\"372\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"155\" y=\"372\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"208\" y=\"372\" width=\"135\" height=\"36\" rx=\"6\"/><text class=\"tb tc\" x=\"275.5\" y=\"396\">門開著，還沒登入</text><line class=\"la\" x1=\"27\" y1=\"390\" x2=\"199\" y2=\"390\" marker-end=\"url(#s2-12-6-m-a)\"/><text class=\"tb\" x=\"8\" y=\"430\">MQTT 登入</text><rect class=\"acc\" x=\"8\" y=\"438\" width=\"38\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"49\" y=\"438\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"102\" y=\"438\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"155\" y=\"438\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"208\" y=\"438\" width=\"66\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"277\" y=\"438\" width=\"66\" height=\"36\" rx=\"6\"/><line class=\"la\" x1=\"27\" y1=\"456\" x2=\"310\" y2=\"456\" marker-end=\"url(#s2-12-6-m-a)\"/></svg>"
+   "svgm": "<svg viewBox=\"0 0 360 488\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"每個網路指令走到多深：ipconfig 只看本機，ping 路由器只到路由器，ping Broker 只碰到 Broker 的作業系統，nslookup 問的是另一台 DNS 伺服器，nc 穿過 port 1883 就停，MQTT 登入才到帳密憑證。所以 ping 通 ≠ MQTT 可用；nc 連上 1883 只是門開著，還沒登入\"><defs><marker id=\"s2-12-6-m-a\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" class=\"mk\"/></marker></defs><text class=\"tb tc\" x=\"222.5\" y=\"20\">Broker 主機</text><polyline class=\"ln\" points=\"102,34 102,28 343,28 343,34\"/><g class=\"tb tc\"><text x=\"27\" y=\"66\">本機</text><text x=\"74\" y=\"66\">路由器</text><text x=\"127\" y=\"56\">作業</text><text x=\"127\" y=\"76\">系統</text><text x=\"180\" y=\"56\">port</text><text x=\"180\" y=\"76\">1883</text><text x=\"241\" y=\"56\">MQTT</text><text x=\"241\" y=\"76\">服務</text><text x=\"310\" y=\"56\">帳密</text><text x=\"310\" y=\"76\">憑證</text></g><text class=\"tb\" x=\"8\" y=\"100\">ipconfig</text><rect class=\"acc\" x=\"8\" y=\"108\" width=\"38\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"49\" y=\"108\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"102\" y=\"108\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"155\" y=\"108\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"208\" y=\"108\" width=\"66\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"277\" y=\"108\" width=\"66\" height=\"36\" rx=\"6\"/><line class=\"la\" x1=\"16\" y1=\"126\" x2=\"38\" y2=\"126\" marker-end=\"url(#s2-12-6-m-a)\"/><text class=\"tb\" x=\"8\" y=\"166\">ping 路由器</text><rect class=\"acc\" x=\"8\" y=\"174\" width=\"38\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"49\" y=\"174\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"102\" y=\"174\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"155\" y=\"174\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"208\" y=\"174\" width=\"66\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"277\" y=\"174\" width=\"66\" height=\"36\" rx=\"6\"/><line class=\"la\" x1=\"16\" y1=\"192\" x2=\"91\" y2=\"192\" marker-end=\"url(#s2-12-6-m-a)\"/><text class=\"tb\" x=\"8\" y=\"232\">ping Broker</text><rect class=\"acc\" x=\"8\" y=\"240\" width=\"38\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"49\" y=\"240\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"102\" y=\"240\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"155\" y=\"240\" width=\"188\" height=\"36\" rx=\"6\"/><text class=\"tb tc\" x=\"249\" y=\"264\">ping 通 ≠ MQTT 可用</text><line class=\"la\" x1=\"16\" y1=\"258\" x2=\"144\" y2=\"258\" marker-end=\"url(#s2-12-6-m-a)\"/><text class=\"tb\" x=\"8\" y=\"298\">nslookup</text><rect class=\"acc\" x=\"8\" y=\"306\" width=\"38\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"49\" y=\"306\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"128\" y=\"306\" width=\"50\" height=\"36\" rx=\"6\"/><text class=\"tb\" x=\"188\" y=\"330\">DNS（另一台機器）</text><line class=\"la\" x1=\"16\" y1=\"324\" x2=\"170\" y2=\"324\" marker-end=\"url(#s2-12-6-m-a)\"/><text class=\"tb\" x=\"8\" y=\"364\">nc 1883</text><rect class=\"acc\" x=\"8\" y=\"372\" width=\"38\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"49\" y=\"372\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"102\" y=\"372\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"155\" y=\"372\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"soft\" x=\"208\" y=\"372\" width=\"135\" height=\"36\" rx=\"6\"/><text class=\"tb tc\" x=\"275.5\" y=\"396\">門開著，沒登入</text><line class=\"la\" x1=\"16\" y1=\"390\" x2=\"197\" y2=\"390\" marker-end=\"url(#s2-12-6-m-a)\"/><text class=\"tb\" x=\"8\" y=\"430\">MQTT 登入</text><rect class=\"acc\" x=\"8\" y=\"438\" width=\"38\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"49\" y=\"438\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"102\" y=\"438\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"155\" y=\"438\" width=\"50\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"208\" y=\"438\" width=\"66\" height=\"36\" rx=\"6\"/><rect class=\"acc\" x=\"277\" y=\"438\" width=\"66\" height=\"36\" rx=\"6\"/><line class=\"la\" x1=\"16\" y1=\"456\" x2=\"335\" y2=\"456\" marker-end=\"url(#s2-12-6-m-a)\"/></svg>"
   },
   {
    "id": "clues-not-diagnosis",
@@ -278,7 +277,7 @@
     "q": "ping 探頭節點逾時，可以在工單上寫「節點沒電」嗎？",
     "a": "不行。逾時只說明這裡收不到回應，節點也可能沒連上網、IP 換了或不回 ping。要量電壓或看串列埠才知道。"
    },
-   "body": "<p>排查時對每個結果都要問兩句：<b>這個結果能說明什麼、不能說明什麼</b>（五個常見結果見本節的表）。有證據支持，而且其他可能都有結果排除，才算接近確診；最後還要實際改一項、確認症狀消失。</p>",
+   "body": "<p>排查時對每個結果都要問兩句：<b>這個結果能說明什麼、不能說明什麼</b>（五個常見結果見下表）。有證據支持，而且其他可能都有結果排除，才算接近確診；最後還要實際改一項、確認症狀消失。</p>",
    "table": {
     "head": [
      "結果",
@@ -288,33 +287,40 @@
     "rows": [
      [
       "ping 逾時",
-      "這裡到對方沒有收到回應",
+      "這裡收不到回應",
       "對方沒電或壞了"
      ],
      [
       "ping 有回應",
-      "對方可達，ICMP 有回",
-      "MQTT 或網站服務可用"
+      "對方主機連得到",
+      "MQTT 或網站可用"
      ],
      [
       "串列埠亂碼",
-      "收到的資料無法正確還原",
-      "一定是鮑率；資料位元、同位、共地與雜訊也會造成"
+      "資料沒正確還原",
+      "一定是鮑率不一致"
      ],
      [
-      "I²C 掃描看得到元件",
-      "掃描當下元件有回應",
+      "I²C 掃得到元件",
+      "掃描當下有回應",
       "不會偶發失敗"
      ],
      [
       "重開機後恢復",
-      "問題和當時的狀態有關",
+      "和當時狀態有關",
       "問題已經解決"
      ]
-    ]
+    ],
+    "phone": "keep"
    },
    "lab": "s2-12-drill",
-   "after": "<p>重開機後恢復也一樣：沒找到<b>根本原因</b>（root cause），資源不足或接觸不良這類問題還會再發生。</p><p>先做不用跑現場的檢查、再去現場，通常能省下不少時間；但遠端結果不夠時，還是要到現場量。</p>"
+   "after": "<p>只靠重開機、沒找到<b>根本原因</b>（root cause），資源不足或接觸不良這類問題還會再發生。</p><p>先做遠端能做的檢查，不夠再到現場量，通常能省下不少時間。</p>",
+   "flow": [
+    "body",
+    "table",
+    "after",
+    "lab"
+   ]
   }
  ],
  "keypoints": [

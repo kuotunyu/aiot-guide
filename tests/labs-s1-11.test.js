@@ -1,6 +1,6 @@
 // Run: node aiot-guide/tests/labs-s1-11.test.js
 const assert = require('assert');
-const {quantize, assess, fmtVolume, fmtMs, fmtMB} = require('../static/assets/labs/s1-11.js');
+const {quantize, assess, explain, fmtVolume, fmtMs, fmtMB} = require('../static/assets/labs/s1-11.js');
 
 const near = (a, b) => assert(Math.abs(a - b) < 1e-9, a + ' != ' + b);
 const base = {kbps: 20, oneWayMs: 50, limitMs: 100, stability: 99, modelMB: 20, int8: false, device: 1};
@@ -41,32 +41,36 @@ assert.strictEqual(run({limitMs: 5000, stability: 99, kbps: 200}).verdict, 'lean
 assert.strictEqual(run({limitMs: 5000, device: 0}).verdict, 'cloud');
 assert.strictEqual(run({device: 0}).verdict, 'stuck');
 
-// The four presets teach what their labels promise.
-const preset = {kbps: 1, oneWayMs: 50, limitMs: 100, stability: 98, modelMB: 3, device: 0};
-assert.strictEqual(assess(Object.assign({}, preset, {int8: false})).verdict, 'stuck');
-assert.strictEqual(assess(Object.assign({}, preset, {int8: true})).verdict, 'edge');   // 0.75 MB fits
+// The four presets. 1: too slow for the cloud, fits the gateway (checked above as the base case).
+// 2: the truck camera is fast enough and fits, so volume and outages tip it, and the verdict names both numbers.
 const video = assess({kbps: 500, oneWayMs: 80, limitMs: 1000, stability: 95, modelMB: 200, int8: false, device: 1});
 near(video.rttMs, 560);      // 160 + 400
 near(video.perDayGB, 43.2);
 near(video.downMin, 72);
 assert.strictEqual(video.verdict, 'lean-edge');
-const trend = assess({kbps: 0.01, oneWayMs: 20, limitMs: 5000, stability: 99.9, modelMB: 5, int8: true, device: 0});
-assert.strictEqual(trend.verdict, 'cloud');   // 1.25 MB still exceeds the MCU
+assert.strictEqual(explain(video), '兩邊都可行，但偏向邊緣：雲端來得及，不過全部上傳每天約 43.2 GB，每天約斷線 72 分鐘。');
+// 3: the cold store trend does not fit the MCU, even quantized: 5 / 4 = 1.25 MB > 1 MB.
+const trend = {kbps: 0.01, oneWayMs: 20, limitMs: 5000, stability: 99.9, modelMB: 5, device: 0};
+assert.strictEqual(assess(Object.assign({int8: false}, trend)).verdict, 'cloud');
+assert.strictEqual(assess(Object.assign({int8: true}, trend)).verdict, 'cloud');
+// 4: the lab asks how small the probe's model must be. 3 MB and 2 MB do not fit, 1 MB does; INT8 also works (3 / 4 = 0.75 MB).
+const probe = o => assess(Object.assign({kbps: 1, oneWayMs: 50, limitMs: 100, stability: 98, modelMB: 3, int8: false, device: 0}, o));
+assert.strictEqual(probe({}).verdict, 'stuck');
+assert.strictEqual(probe({modelMB: 2}).verdict, 'stuck');
+assert.strictEqual(probe({modelMB: 1}).verdict, 'edge');
+assert.strictEqual(probe({int8: true}).verdict, 'edge');
+
+// Outages and volume are named only when they are the reason.
+assert(!explain(run({limitMs: 5000, stability: 98})).includes('GB'));
+assert(!explain(run({limitMs: 5000, kbps: 200})).includes('斷線'));
+assert(!/GB|斷線/.test(explain(run({stability: 90, kbps: 500}))));   // too slow: the delay decides
 
 // Formatting
 assert.strictEqual(fmtVolume(1.728), '1.7 GB');
-assert.strictEqual(fmtVolume(0.000864), '0.9 MB');
+assert.strictEqual(fmtVolume(17.28), '17.3 GB');
 assert.strictEqual(fmtMs(116), '116 ms');
 assert.strictEqual(fmtMs(1000), '1 秒');
 assert.strictEqual(fmtMB(0.75), '0.75 MB');
 assert.strictEqual(fmtMB(2000), '2 GB');
-
-
-// Instructions in the lab: "探頭上的小模型" changes verdict with INT8; "冷藏庫溫度趨勢" still does not fit the MCU.
-const probe = {kbps: 1, oneWayMs: 50, limitMs: 100, stability: 98, modelMB: 3, device: 0};
-assert.strictEqual(assess(Object.assign({int8: false}, probe)).verdict, 'stuck');
-assert.strictEqual(assess(Object.assign({int8: true}, probe)).verdict, 'edge');      // 3 / 4 = 0.75 MB
-const fridge = {kbps: 0.01, oneWayMs: 20, limitMs: 5000, stability: 99.9, modelMB: 5, device: 0};
-assert.strictEqual(assess(Object.assign({int8: true}, fridge)).fits, false);          // 5 / 4 = 1.25 MB > 1 MB
 
 console.log('labs-s1-11 ok');

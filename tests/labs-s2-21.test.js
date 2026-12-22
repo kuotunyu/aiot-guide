@@ -1,6 +1,6 @@
 // Run: node aiot-guide/tests/labs-s2-21.test.js
 const assert = require('assert');
-const {pinState, sampleReads, batteryEstimate, batteryAdvice, formatDays, BATTERY_PRESETS, labEstimate, vsExample} = require('../static/assets/labs/s2-21.js');
+const {pinState, sampleReads, batteryEstimate, batteryAdvice, formatDays, BATTERY_PRESETS, BATTERY_START, labEstimate, vsExample} = require('../static/assets/labs/s2-21.js');
 
 // Input pin truth table
 const level = (m, p) => pinState(m, p).level;
@@ -36,14 +36,13 @@ const b = batteryEstimate({activeMa: 40, sleepUa: 100, activeSec: 2, intervalSec
 near(b.avgMa, 0.499, 1e-6);
 near(b.days, 100.2, 0.1);
 
-// Lab defaults: (80×5 + 0.1×295) ÷ 300 = 1.43167 mA; 2000 ÷ 1.43167 = 1397 h = 58.2 d
+// The figure's example: (80×5 + 0.1×295) ÷ 300 = 1.43167 mA; 2000 ÷ 1.43167 = 1397 h = 58.2 d
 const c = batteryEstimate({activeMa: 80, sleepUa: 100, activeSec: 5, intervalSec: 300, capacityMah: 2000});
 near(c.avgMa, 1.43167, 1e-4);
 near(c.days, 58.2, 0.1);
 near(c.workShare, 400 / 429.5, 1e-6);
 near(c.workShare + c.sleepShare, 1, 1e-9);
 near(c.maxDays, 833.3, 0.1); // 2000 ÷ 0.1 = 20000 h
-near(c.halfCapacityDays, c.days / 2, 1e-9);
 
 // The interval from the chapter's question: 12 times longer does not give 12 times the life
 const d = batteryEstimate({activeMa: 80, sleepUa: 100, activeSec: 5, intervalSec: 3600, capacityMah: 2000});
@@ -73,10 +72,11 @@ assert.strictEqual(formatDays(58.2), '58 天');
 assert.strictEqual(formatDays(833.3), '833 天（約 2.3 年）');
 assert.strictEqual(formatDays(Infinity), '無上限');
 
-// The three chips, hand-calculated against the chapter's example (58.2 days)
+// The three chips, hand-calculated against the figure's example (58.2 days)
 const [ex, hour, hourLow] = BATTERY_PRESETS.map(p => p.v);
 near(labEstimate(ex).days, 58.2, 0.1);                 // 2000 ÷ 1.43167 mA ÷ 24
 assert.strictEqual(vsExample(ex), null);               // no comparison when the settings are the example
+assert.strictEqual(BATTERY_PRESETS[BATTERY_START].v, hour);  // the lab opens on the section's question
 // 1 hour: (80×5 + 0.1×3595) ÷ 3600 = 0.21097 mA; 2000 ÷ 0.21097 = 9480 h = 395 d, about 6.8 times
 near(labEstimate(hour).avgMa, 759.5 / 3600, 1e-9);
 near(labEstimate(hour).days, 395, 0.5);

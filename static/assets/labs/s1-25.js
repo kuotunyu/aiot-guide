@@ -61,7 +61,7 @@
     const label = !key ? '選一把鑰匙' : !r.usable ? a + '手上沒有' : (p.id === 'encrypt' ? '上鎖：' : '簽章：') + keyName(key[0], key[1]);
     const rClass = !sent ? 'box' : r.receiver ? 'ok' : 'bad', oClass = !sent ? 'box' : r.outsider ? 'bad' : 'ok';
     const rText = !sent ? '—' : r.receiver ? p.receiverYes : p.receiverNo, oText = !sent ? '—' : r.outsider ? p.outsiderYes : p.outsiderNo;
-    return '<svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(a + '傳給' + b + '，' + label) + '"><defs><marker id="s1-25-keys-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk"/></marker></defs>' +
+    return '<svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(a + '傳給' + b + '，' + label) + '"><defs><marker id="s1-25-keys-arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk"/></marker></defs>' +
       '<rect x="8" y="10" width="84" height="56" rx="8" class="' + (key && !r.usable ? 'bad' : 'acc') + '"/><text x="50" y="35" class="tb tc">' + a + '</text><text x="50" y="56" class="ts tc">發送方</text>' +
       '<line x1="92" y1="38" x2="248" y2="38" class="' + (sent ? 'la' : 'ln dash') + '" marker-end="url(#s1-25-keys-arr)"/><text x="170" y="28" class="ts tc ta">' + esc(label) + '</text>' +
       '<rect x="250" y="10" width="102" height="56" rx="8" class="' + rClass + '"/><text x="301" y="35" class="tb tc">' + b + '</text><text x="301" y="56" class="ts tc">' + esc(rText) + '</text>' +
@@ -72,7 +72,7 @@
   function keysLab(el) {
     let purpose = 0, key = null;
     const solved = [false, false];
-    el.innerHTML = '<h3>實驗：用哪把鑰匙</h3><p class="small">先選目的，再挑一把鑰匙，看誰打得開、誰偽造得了。</p><div class="chips" role="group" aria-label="目的" data-group="purpose">' + PURPOSES.map((p, i) => '<button type="button" data-p="' + i + '">' + esc(p.tab) + '</button>').join('') + '</div><p class="lab-task"></p><div class="lab-viz"></div><div class="chips" role="group" aria-label="鑰匙">' + KEYS.map((k, i) => '<button type="button" data-k="' + i + '">' + esc(keyName(k[0], k[1])) + '</button>').join('') + '</div><p class="lab-say" aria-live="polite" hidden></p><div class="tasks">' + PURPOSES.map((p, i) => '<div class="task" data-t="' + i + '"><span class="mark" aria-hidden="true">○</span><span>' + esc(p.tab) + '</span></div>').join('') + '</div><p class="small muted">這裡只看「誰持有哪把鑰匙」，不做真實運算，是簡化模型。實務上非對稱運算多半只用來保護金鑰或簽訊息的雜湊，資料本體仍用對稱加密。</p>';
+    el.innerHTML = '<h3>實驗：用哪把鑰匙</h3><p class="small">先選目的，再挑一把鑰匙，看誰打得開、誰偽造得了。</p><div class="chips" role="group" aria-label="目的" data-group="purpose">' + PURPOSES.map((p, i) => '<button type="button" data-p="' + i + '">' + esc(p.tab) + '<span data-ok style="visibility:hidden"> <b style="color:var(--ok)" aria-hidden="true">✓</b><span class="sr">，已完成</span></span></button>').join('') + '</div><p class="lab-task"></p><div class="lab-viz"></div><div class="chips" role="group" aria-label="鑰匙">' + KEYS.map((k, i) => '<button type="button" data-k="' + i + '">' + esc(keyName(k[0], k[1])) + '</button>').join('') + '</div><p class="lab-say" aria-live="polite" hidden></p><p class="small muted">這裡只看「誰持有哪把鑰匙」，不做真實運算，是簡化模型。實務上非對稱運算多半只用來保護金鑰或簽訊息的雜湊，資料本體仍用對稱加密。</p>';
     const task = el.querySelector('.lab-task'), viz = el.querySelector('.lab-viz'), say = el.querySelector('.lab-say');
     function draw() {
       const p = PURPOSES[purpose], r = key ? evaluateKey(p.id, key[0], key[1]) : null;
@@ -84,7 +84,8 @@
       let text = r ? r.say : '';
       if (r && r.ok && solved[0] && solved[1]) text += ' 兩個目的對照起來：加密用對方的公鑰，簽章用自己的私鑰。';
       say.textContent = text; say.hidden = !text;
-      $$('.task', el).forEach((d, i) => { d.classList.toggle('done', solved[i]); d.querySelector('.mark').textContent = solved[i] ? '✓' : '○'; });
+      // The ✓ keeps its place while hidden, so the buttons do not move when it appears.
+      $$('[data-ok]', el).forEach((m, i) => { m.style.visibility = solved[i] ? '' : 'hidden'; });
     }
     $$('[data-p]', el).forEach(b => b.onclick = () => { purpose = +b.dataset.p; key = null; draw(); });
     $$('[data-k]', el).forEach(b => b.onclick = () => { key = KEYS[+b.dataset.k]; draw(); });

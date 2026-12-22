@@ -1,16 +1,11 @@
 // Run: node aiot-guide/tests/labs-s2-13.test.js
 const assert = require('assert');
-const {SCENARIOS, at, fmt, newLock, receive, runScenario, compare, packetText, outcome} = require('../static/assets/labs/s2-13.js');
+const {SCENARIOS, at, fmt, newLock, receive, runScenario, compare, diffSteps, packetText, outcome} = require('../static/assets/labs/s2-13.js');
 
-const msg = o => Object.assign({kind: 'msg', from: 'app', cmd: 'open', seq: 41, nonce: 'n1', ts: at(8, 0), arrive: at(8, 0), sig: true}, o);
+const msg = o => Object.assign({kind: 'msg', from: 'app', cmd: 'open', seq: 41, nonce: 'n1', ts: at(8, 0), arrive: at(8, 0)}, o);
 
 assert.strictEqual(fmt(at(8, 0, 5)), '08:00:05');
 assert.strictEqual(fmt(at(20, 0)), '20:00:00');
-
-// Bad signature is rejected first in every mode.
-for (const m of ['sig', 'window', 'seq', 'nonce', 'both']) {
-  assert.strictEqual(receive(newLock(), m, msg({sig: false})).code, 'signature');
-}
 
 // Time window: the boundary value is accepted, one second more is not; works both ways.
 assert(receive(newLock(), 'window', msg({arrive: at(8, 0, 30)}), 30).accepted);
@@ -56,32 +51,27 @@ const EXPECT = {
   // replay 1 is 25 s old (inside the window), replay 2 is 12 h old.
   replay: {sig: [[P, P, B, B], O], window: [[P, P, B, S], O], seq: [[P, P, S, S], L], nonce: [[P, P, S, S], L], both: [[P, P, S, S], L]},
   hold: {sig: [[E, B], O], window: [[E, S], L], seq: [[E, B], O], nonce: [[E, B], O], both: [[E, S], L]},
-  tamper: {sig: [[P, P, S], L], window: [[P, P, S], L], seq: [[P, P, S], L], nonce: [[P, P, S], L], both: [[P, P, S], L]},
-  // replay is 300 s old; RAM cleared, clock kept.
-  reboot: {sig: [[P, P, E, B], O], window: [[P, P, E, S], L], seq: [[P, P, E, B], O], nonce: [[P, P, E, B], O], both: [[P, P, E, S], L]},
-  // first message is 45 s late.
-  delay: {sig: [[P, P], O], window: [[F, P], O], seq: [[P, P], O], nonce: [[P, P], O], both: [[F, P], O]},
   reorder: {sig: [[P, P, P], O], window: [[P, P, P], O], seq: [[P, F, P], O], nonce: [[P, P, P], O], both: [[P, P, P], O]},
-  // Lock clock +120 s: first message reads as 121 s old; after NTP sync the retry is 1 s old.
-  clock: {sig: [[P, E, P], O], window: [[F, E, P], O], seq: [[P, E, P], O], nonce: [[P, E, P], O], both: [[F, E, P], O]},
 };
 assert.deepStrictEqual(Object.keys(EXPECT).sort(), SCENARIOS.map(s => s.id).sort());
-// Scenario chips: 4 attack/device-limit, 3 legit-trouble.
-assert.deepStrictEqual(SCENARIOS.map(s => s.group), ['attack', 'attack', 'attack', 'attack', 'legit', 'legit', 'legit']);
 for (const id of Object.keys(EXPECT)) {
   for (const row of compare(id, 30)) {
     const [out, door] = EXPECT[id][row.mode];
     assert.deepStrictEqual(row.outcomes, out, id + '/' + row.mode);
-    assert.strictEqual(row.door, door, id + '/' + row.mode + ' door');
+    assert.strictEqual(runScenario(id, row.mode, 30).final.door, door, id + '/' + row.mode + ' door');
   }
 }
 
-// Window slider: 60 s stops the false reject on the 45 s delay; 10 s stops the 25 s replay.
-assert.strictEqual(runScenario('delay', 'window', 60).rows[0].outcome, 'pass');
+// The closing table keeps only the steps where the protections differ (0-based, 30 s window).
+for (const [id, want] of Object.entries({replay: [2, 3], hold: [1], reorder: [1]})) {
+  assert.deepStrictEqual(diffSteps(compare(id, 30)), want, id + ' columns');
+  // The table always has something to compare, wherever the window slider (10 to 120 s) stands.
+  for (const win of [10, 120]) assert(diffSteps(compare(id, win)).length, id + ' at ' + win + ' s');
+}
+
+// Window slider: 10 s stops the 25 s replay; no setting lets the 12 h old message in.
 assert.strictEqual(runScenario('replay', 'window', 10).rows[2].outcome, 'stopped');
-// The reboot replay is 300 s old, beyond the largest slider value.
-assert.strictEqual(runScenario('reboot', 'both', 120).rows[3].outcome, 'stopped');
-assert.strictEqual(compare('reboot', 30).find(r => r.mode === 'both').outcomes[3], 'stopped');
+assert.strictEqual(runScenario('hold', 'window', 120).rows[1].outcome, 'stopped');
 
 // Opening state is meaningful and unfinished: door locked, memory at its start values.
 for (const s of SCENARIOS) {

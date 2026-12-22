@@ -28,15 +28,6 @@ def clean(html, where):
     return re.sub(r'<(/?)([a-zA-Z][a-zA-Z0-9]*)([^<>]*)>', tag, html or '')
 
 
-def video(key, title=True):
-    v = SITE['videos'][key]
-    name = f'：{e(v["title"])}' if title else ''
-    out = f'<details class="vid"><summary>看動畫{name}（{v["seconds"]} 秒）</summary><video controls preload="none" playsinline aria-label="{e(v["title"])}" src="media/{key}.mp4" data-poster="media/{key}-poster.jpg"></video>'
-    if v.get('transcript'):
-        out += f'<p class="small muted noread">{e(v["transcript"])}</p>'
-    return out + '</details>'
-
-
 PHONE_BYTES = {}  # page -> bytes the phone pictures add to it
 
 
@@ -73,12 +64,12 @@ def check_phone(svg, svgm, where, steps, loop):
 
 
 def figure(svg, caption, where, steps=None, start=1, loop=False, svgm=None):
-    svg = check_svg(svg, where, loop)
+    svg = check_svg(svg, where, loop, steps=bool(steps))
     cap = f'<figcaption>{e(caption)}</figcaption>' if caption else ''
     has = ''
     if svgm:
         # Two drawings of one figure: v-d for desktop, v-m upright for phones (≤600px). CSS shows one; zoom and print show v-d.
-        svgm = check_svg(svgm, where + ' phone', loop, phone=True)
+        svgm = check_svg(svgm, where + ' phone', loop, phone=True, steps=bool(steps))
         check_phone(svg, svgm, where, steps, loop)
         page_ = 'reference' if where.startswith('reference') else fig_page(where)
         PHONE_BYTES[page_] = PHONE_BYTES.get(page_, 0) + len(svgm.encode('utf-8')) + len(' class="v-m"  class="v-d" has-m')
@@ -104,7 +95,7 @@ def figure(svg, caption, where, steps=None, start=1, loop=False, svgm=None):
     return f'<figure class="dg stepfig{has}" data-cur="{start}" data-n="{n}"><div class="dgs">{svg}</div>{ctl}<ol class="stepcap" aria-live="polite">{items}</ol>{cap}</figure>'
 
 
-def check_svg(svg, where, loop=False, widths=None, phone=False):
+def check_svg(svg, where, loop=False, widths=None, phone=False, steps=False):
     """Chapter figures are 600 wide; question figures pass widths=(320, 420) since they sit in the narrow answer box;
     a chapter figure's phone copy (phone=True) is 360 wide and 200–760 tall."""
     svg = svg.strip()
@@ -118,6 +109,19 @@ def check_svg(svg, where, loop=False, widths=None, phone=False):
             names = re.findall(r'(?:^|})\s*(@keyframes\s+[\w-]+|[^{}@]+)\s*{', css)
             if re.search(r'url\(|@import|fill|stroke|color|background', css) or any(not re.match(r'(@keyframes\s+lp-|\.lp-)', n.strip()) for n in names if not re.match(r'^[\d.%,\s]+$|^(from|to)$', n.strip())):
                 bad.append('loop style')
+        # site.js counts the rounds of this one element; without it the loop would never stop.
+        if svg.count('data-main') != 1:
+            bad.append('loop: exactly one element with data-main')
+    if steps:
+        # A step figure may move the same object from step to step (site.css times it): .st- names, transform and transition-delay only.
+        tags.discard('style')
+        for css in re.findall(r'<style>(.*?)</style>', svg, re.S):
+            for sel, body_ in re.findall(r'([^{}]+){([^{}]*)}', css):
+                if not all(re.fullmatch(r'\s*\.stepfig\[data-cur="\d"\] \.st-[\w-]+\s*', x) for x in sel.split(',')) or not re.fullmatch(r'(transform:translate[XY]?\([-\d.px, ]+\)|transition-delay:[\d.]+s);?', body_.strip()):
+                    bad.append('step style')
+    # Arrowheads are one size in every figure, whatever the line's thickness.
+    if any('markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11"' not in m for m in re.findall(r'<marker\b[^>]*>', svg)):
+        bad.append('marker: needs markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11"')
     if widths:
         m = re.match(r'<svg viewBox="0 0 (\d+) (\d+)" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="[^"]+">', svg)
         if not m or not widths[0] <= int(m[1]) <= widths[1] or not 80 <= int(m[2]) <= 320:
@@ -152,7 +156,7 @@ UI = SITE['ui']
 
 
 def minutes(c):
-    # Everything shown by default counts; collapsed details, predict answers and videos do not.
+    # Everything a chapter teaches counts, folded terms and labs included; the "more" extras and predict answers do not.
     parts = [c.get('case', {}).get('body', ''), c.get('prereq', ''), c.get('bridge', '')] + c['learn'] + c['keypoints'] + c['pitfalls']
     for s in c['sections']:
         parts += [s.get('body', ''), s.get('after', ''), s.get('caption', ''), s.get('predict', {}).get('q', '')]
@@ -198,7 +202,7 @@ def page(name, title, main, desc, scripts='', current=None, jsonld=None):
 <meta property="og:title" content="{e(full)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{abs_url}">
-<meta property="og:image" content="{SITE["url"]}assets/og-card-2.png">
+<meta property="og:image" content="{SITE["url"]}assets/og-card-3.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="AIoT 導讀：一筆感測資料從感測、訊號、控制器、傳輸、平台走到分析與行動">
@@ -238,13 +242,23 @@ def sidebar(cur=None):
 
 def table(t, where):
     head = ''.join(f'<th>{clean(x, where)}</th>' for x in t['head'])
-    # Four or more columns get readable minimum widths on phones and scroll sideways instead of stacking characters.
-    wide = ' wide' if len(t['head']) >= 4 else ''
-    # Three columns or fewer stack into one block per row on phones; each cell carries its column name for the label.
-    names = [] if wide else [re.sub(r'<[^>]+>', '', x).strip() for x in t['head']]
+    # On phones a table turns into one block per row, each cell led by its column name, so no column ever hides off screen.
+    # "phone": "keep" leaves it a table: for three columns or fewer of short cells that are compared at a glance.
+    keep = t.get('phone')
+    if keep not in (None, 'keep') or keep and len(t['head']) > 3:
+        problems.append(f'table in {where}: "phone" can only be "keep", and only for three columns or fewer')
+    names = [] if keep else [re.sub(r'<[^>]+>', '', x).strip() for x in t['head']]
     dh = lambda j: f' data-h="{e(names[j])}"' if j < len(names) else ''
-    rows = ''.join('<tr>' + ''.join(f'<{"th" if j == 0 else "td"}{dh(j)}>{clean(x, where)}</{"th" if j == 0 else "td"}>' for j, x in enumerate(r)) + '</tr>' for r in t['rows'])
-    return f'<div class="tblwrap{wide}" tabindex="0" role="region" aria-label="表格，可左右捲動"><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
+    # A row name of up to six characters stays on one line.
+    nw = lambda x: ' class="nw"' if len(re.sub(r'<[^>]+>', '', x).strip()) <= 6 else ''
+    rows = ''.join('<tr>' + ''.join(f'<{"th" + nw(x) if j == 0 else "td"}{dh(j)}>{clean(x, where)}</{"th" if j == 0 else "td"}>' for j, x in enumerate(r)) + '</tr>' for r in t['rows'])
+    return f'<div class="tblwrap{" facts" if keep else ""}"><table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
+
+
+def chlink(cid, title, code=None, to=''):
+    # A chapter link in a table: the code in its subject's colour, then the title; only the title is underlined.
+    c = CH[cid]
+    return f'<a class="ch" href="{cid}.html{to}"><span class="tag {c["subject"]}">{e(code or c["code"])}</span><span class="nm">{e(title)}</span></a>'
 
 
 SAY = '<button type="button" class="say" data-say-card>朗讀</button>'
@@ -258,13 +272,13 @@ GUIDE_NOTE = '<p class="small muted noread">括號「指引 p.N」是官方指�
 
 def locator(cid):
     stops = SITE['home']['stops']
-    if cid in SITE['home']['across']:
-        return '<div class="loc noread"><span class="acrossnote">這章貫穿整條資料路徑</span></div>'
+    # A chapter about the whole path (架構、資安、故障排除) lights every stop.
+    across = cid in SITE['home']['across']
     items = ''
     for st in stops:
-        on = cid in st['chapters']
-        items += f'<li{" class=on aria-current=step" if on else ""}><a href="{st["chapters"][0]}.html">{e(st["name"])}</a></li>'
-    return f'<ol class="loc noread" aria-label="資料路徑上的位置">{items}</ol>'
+        on = across or cid in st['chapters']
+        items += f'<li{" class=on" if on else ""}{" aria-current=step" if on and not across else ""}><a href="{st["chapters"][0]}.html">{e(st["name"])}</a></li>'
+    return f'<ol class="loc noread{" all" if across else ""}" aria-label="{"這章貫穿整條資料路徑" if across else "資料路徑上的位置"}">{items}</ol>'
 
 
 def chapter(cid):
@@ -286,22 +300,28 @@ def chapter(cid):
         for f in s.get('figs', []):
             figs.setdefault(f.get('pos', 'end'), []).append(figure(f['svg'], f.get('caption'), where, f.get('steps'), f.get('start', 1), f.get('loop'), f.get('svgm')))
         sections += ''.join(figs.pop('after-predict', []))
-        sections += link(clean(s.get('body', ''), where))
-        sections += ''.join(figs.pop('after-body', []))
-        if s.get('lab'):
-            sections += f'<div class="lab" data-lab="{e(s["lab"])}"><p class="lab-wait jsonly">實驗載入中…</p><p class="nojs">這個互動實驗需要 JavaScript。</p></div>'
-        if s.get('after'):
-            sections += link(clean(s['after'], where))
-        sections += ''.join(figs.pop('after-after', []))
-        if s.get('svg'):
-            sections += figure(s['svg'], s.get('caption'), where, s.get('steps'), s.get('start', 1), s.get('loop'), s.get('svgm'))
-        sections += ''.join(figs.pop('end', []))
+        # A section reads body, lab, after, main figure, table; "flow" gives another order, so a picture can stand next to the words it explains.
+        # An "end" figure belongs to the main one's place even when the section has no main figure.
+        have = [b for b, on in (('body', s.get('body')), ('lab', s.get('lab')), ('after', s.get('after')), ('fig', s.get('svg') or 'end' in figs), ('table', s.get('table'))) if on]
+        flow = s.get('flow', have)
+        if sorted(flow) != sorted(have):
+            problems.append(f'flow in {where}: {flow} must list each of {have} once')
+            flow = have
+        for b in flow:
+            if b == 'body':
+                sections += link(clean(s['body'], where)) + ''.join(figs.pop('after-body', []))
+            elif b == 'lab':
+                lab = f'<div class="lab" data-lab="{e(s["lab"])}"><p class="lab-wait jsonly">實驗載入中…</p><p class="nojs">這個互動實驗需要 JavaScript。</p></div>'
+                # "labFold": the picture already says it; the lab is there for whoever wants to try, behind this label.
+                sections += f'<details class="more labfold noprint"><summary>{e(s["labFold"])}</summary>{lab}</details>' if s.get('labFold') else lab
+            elif b == 'after':
+                sections += link(clean(s['after'], where)) + ''.join(figs.pop('after-after', []))
+            elif b == 'fig':
+                sections += (figure(s['svg'], s.get('caption'), where, s.get('steps'), s.get('start', 1), s.get('loop'), s.get('svgm')) if s.get('svg') else '') + ''.join(figs.pop('end', []))
+            else:
+                sections += table(s['table'], where)
         for pos in figs:
-            problems.append(f'unknown figure position {pos} in {where}')
-        if s.get('table'):
-            sections += table(s['table'], where)
-        if s.get('video'):
-            sections += video(s['video'])
+            problems.append(f'figure position {pos} in {where}: unknown, or the block it follows is missing')
         if s.get('more'):
             # Linked after every section's visible text, so a term first met in a folded part still gets its popover where it is shown.
             folded.append(clean(s["more"]["body"], where))
@@ -311,7 +331,7 @@ def chapter(cid):
     toc = ''.join(f'<a href="#{e(s["id"])}">{e(s["h"])}</a>' for s in c['sections'])
     # The contents column on wide screens shows only the topic before a full-width colon; the full heading is its title.
     toc_short = ''.join(f'<a href="#{e(s["id"])}" title="{e(s["h"])}">{e(s["h"].split("：")[0])}</a>' if '：' in s['h'] else f'<a href="#{e(s["id"])}">{e(s["h"])}</a>' for s in c['sections'])
-    tail = '<a href="#keypoints">重點整理</a><a href="#examples">例題</a><a href="#check">自我檢查</a><a href="#terms">本章關鍵字</a>' + ('<a href="#sources">來源</a>' if c.get('sources') else '') + f'<a href="practice.html#{cid}">練習本章（{QCOUNT.get(cid, 0)} 題）</a>'
+    tail = f'<a href="#keypoints">重點整理</a><a href="#examples">例題</a><a href="#check">自我檢查</a><a href="practice.html#{cid}">練習本章（{QCOUNT.get(cid, 0)} 題）</a><a href="#terms">本章關鍵字</a>' + ('<a href="#sources">來源</a>' if c.get('sources') else '')
     official = '' if c['official'] == c['title'] else f'<span class="noread">官方：{e(c["official"])}</span>'
     keys = ''.join(f'<li>{clean(x, w)}</li>' for x in c['keypoints'])
     pits = ''.join(f'<li>{clean(x, w)}</li>' for x in c['pitfalls'])
@@ -324,7 +344,7 @@ def chapter(cid):
     terms = ''.join('<p><b>%s</b>%s：%s</p>' % (e(t['term']), ' <span class="muted small">' + e(t['en']) + '</span>' if t.get('en') else '', e(t['def'])) for t in c['terms'])
     prev_ = CH[READ[i - 1]] if i else None
     next_ = CH[READ[i + 1]] if i + 1 < len(READ) else None
-    pager = f'<a class="px btn ghost" href="practice.html#{cid}">練習本章（{QCOUNT.get(cid, 0)} 題）</a>'
+    pager = ''
     if prev_:
         pager += f'<a href="{prev_["id"]}.html"><small>上一章</small>{e(prev_["code"] + " " + prev_["title"])}</a>'
     if next_:
@@ -335,13 +355,13 @@ def chapter(cid):
         pager += '<a class="nx" href="practice.html"><small>全部讀完</small>兩科混合練習</a>'
     # The pinned contents bar on phones and tablets also leads on: previous and next chapter, and the full chapter list.
     menu_x = ''.join(f'<a href="{x["id"]}.html"><span class="muted">{e(UI[k])}</span> {e(x["code"] + " " + x["title"])}</a>' for k, x in (('menuPrev', prev_), ('menuNext', next_)) if x)
-    menu_x += f'<a href="index.html#map">{e(UI["menuAll"])}</a>'
+    menu_x += f'<a href="index.html#chapters">{e(UI["menuAll"])}</a>'
     learn = ''.join(f'<li>{e(x)}</li>' for x in c['learn'])
     pre = clean(c.get('prereq', ''), w)
-    prereq = f'<div class="prereq" data-read><b class="lb">先備知識</b>{pre if pre.lstrip().startswith("<p>") else "<p>" + pre + "</p>"}</div>' if pre else ''
-    # Phones and tablets fold the AI/software comparison (site.js opens every details[data-wide] from 901px up); read aloud it stays one segment, label included.
+    prereq = f'<div class="prereq" data-read>{(pre if pre.lstrip().startswith("<p>") else "<p>" + pre + "</p>").replace("<p>", "<p><b>先備知識：</b>", 1)}</div>' if pre else ''
+    # The AI/software comparison is for some readers only, so it stays folded; read aloud it is one segment, label included.
     br = clean(c['bridge'], w) if c.get('bridge') else ''
-    bridge = f'<details class="more bridge" data-wide data-say="{e(UI["bridge"] + "：" + re.sub(r"<[^>]+>", "", br))}"><summary>{e(UI["bridge"])}</summary><p>{br}</p></details>' if br else ''
+    bridge = f'<details class="more bridge" data-say="{e(UI["bridge"] + "：" + re.sub(r"<[^>]+>", "", br))}"><summary>{e(UI["bridge"])}</summary><p>{br}</p></details>' if br else ''
     guide = ''
     if c.get('guidePages'):
         guide = f'<p class="small muted noread">對應官方學習指引 p.{c["guidePages"][0]}–{c["guidePages"][1]}（PDF 頁碼）</p>'
@@ -350,7 +370,7 @@ def chapter(cid):
     sources = ''
     if c.get('sources'):
         links = ''.join(f'<li><a href="{e(u)}" rel="noopener" target="_blank">{e(t)}</a></li>' for t, u in c['sources'])
-        sources = f'<section id="sources"><details class="more fold" data-wide><summary><h2>{e(UI["sources"].format(n=len(c["sources"])))}</h2></summary><ul class="srcs">{links}</ul>{guide}</details></section>'
+        sources = f'<section id="sources"><details class="more fold" data-fold><summary><h2>{e(UI["sources"].format(n=len(c["sources"])))}</h2></summary><ul class="srcs">{links}</ul>{guide}</details></section>'
         guide = ''
     main = f'''<main class="wrap doc {c["subject"]}">
 <aside class="side" aria-label="章節">{sidebar(cid)}</aside>
@@ -358,14 +378,14 @@ def chapter(cid):
 <details class="sidemenu"><summary>全部章節</summary><div class="side">{sidebar(cid)}</div></details>
 <details class="sidemenu tocmenu noread"><summary>本章目錄</summary><div class="in"><a href="#main">{e(UI["menuTop"])}</a>{toc}{tail}<div class="tmx">{menu_x}</div></div></details>
 <header class="chead">{locator(cid)}<div class="meta"><span class="tag">{e(c["code"])}</span><span>{e(SUBJ[c["subject"]]["short"])}</span>{official}<span class="noread">約 {minutes(c)} 分鐘</span><button type="button" class="btn ghost noread noprint" data-read-all>朗讀整章</button></div>
-<h1>{e(c["title"])}</h1><p class="sub">{e(c["subtitle"])}</p><p>{e(c["summary"])}</p></header>
+<h1>{e(c["title"])}</h1><p class="sub">{e(c["subtitle"])}</p></header>
 {case}<div class="learn"><h2>讀完這章，你能</h2><ul>{learn}</ul></div>
 {prereq}{bridge}
 {sections}
 <section id="keypoints" data-read><div class="keys"><h2>重點整理</h2><ul>{keys}</ul></div><p class="small noread noprint"><a href="reference.html#r-{cid}">本章速查卡</a></p><div class="pits"><h2>容易混淆的地方</h2>{GUIDE_NOTE if '指引 p.' in pits else ''}<ul>{pits}</ul></div></section>
 <section id="examples" data-read>{say_h2("examples", "例題：怎麼想")}{exs}</section>
-<section id="check" data-read>{say_h2("check", "自我檢查")}<div class="flgrid">{chk}</div></section>
-<section id="terms" class="hasfold" data-read>{SAY.replace('data-say-card>', 'data-say-card aria-label="朗讀：本章關鍵字">')}<details class="more fold" data-wide><summary><h2><span class="txt">{e(UI["terms"].format(n=len(c["terms"])))}</span></h2></summary><div class="termgrid">{terms}</div>{guide}</details></section>
+<section id="check" data-read>{say_h2("check", "自我檢查")}<div class="flgrid">{chk}</div><p class="drill noread noprint"><a class="btn" href="practice.html#{cid}">練習本章（{QCOUNT.get(cid, 0)} 題）</a></p></section>
+<section id="terms" class="hasfold" data-read>{SAY.replace('data-say-card>', 'data-say-card aria-label="朗讀：本章關鍵字">')}<details class="more fold" data-fold><summary><h2><span class="txt">{e(UI["terms"].format(n=len(c["terms"])))}</span></h2></summary><div class="termgrid">{terms}</div>{guide}</details></section>
 {sources}
 <nav class="pager noprint" aria-label="章節切換">{pager}</nav>
 </article>
@@ -381,32 +401,25 @@ def chapter(cid):
 
 def home():
     h = SITE['home']
-    stops = ''
-    for st in h['stops']:
-        links = ''.join(f'<a class="tag {CH[x]["subject"]}" href="{x}.html" title="{e(CH[x]["title"])}">{e(CH[x]["code"])}</a>' for x in st['chapters'])
-        stops += f'<div class="stop"><b>{e(st["name"])}</b><span class="what">{e(st["what"])}</span><span class="codes">{links}</span></div>'
-    across = ''.join(f'<span class="ag">{e(name)}' + ''.join(f'<a class="tag {CH[x]["subject"]}" href="{x}.html" title="{e(CH[x]["title"])}">{e(CH[x]["code"])}</a>' for x in ids) + '</span>' for name, ids in h['acrossGroups'])
     subs = ''
     for s, sub in SUBJ.items():
         # Listed in the recommended reading order, the same order as the sidebar and the pager.
         items = ''
         for cid in [x for x in SITE['reading'] if CH[x]['subject'] == s]:
             c = CH[cid]
-            items += f'<li><a href="{cid}.html" data-title="{e(c["code"] + " " + c["title"])}"><span class="tag">{e(c["code"])}</span><span><span class="t">{e(c["title"])}</span><span class="d">{e(c["subtitle"])}</span><span class="m">約 {minutes(c)} 分鐘・{QCOUNT.get(cid, 0)} 題</span></span></a></li>'
+            items += f'<li><a href="{cid}.html" data-title="{e(c["code"] + " " + c["title"])}"><span class="tag">{e(c["code"])}</span><span><span class="t">{e(c["title"])}</span><span class="d">{e(c["subtitle"])}</span></span></a></li>'
         body = f'<ul class="chlist">{items}</ul>'
         subs += f'<div class="subject {s}"><h2>{e(sub["name"])}</h2><p class="desc">{e(sub["desc"])}</p>{body}</div>'
-    # {conf} in a tool description is the number of confusable groups, so it never goes stale.
-    cpath = CONTENT / 'confusables.json'
-    nconf = len(json.loads(cpath.read_text(encoding='utf-8'))['groups']) if cpath.exists() else 0
-    tools = ''.join(f'<a class="tool" href="{t["href"]}"><b>{e(t["name"])}</b><span>{e(t["desc"].replace("{conf}", str(nconf)))}</span></a>' for t in h['tools'])
+    # The scene draws itself in once per tab; after that, and with reduced motion or without JS, it is simply there.
+    scene = (CONTENT / 'home-scene.svg').read_text(encoding='utf-8').strip()
+    once = "<script>try{if(sessionStorage.getItem('aiot-guide-scene'))document.documentElement.classList.add('seen');sessionStorage.setItem('aiot-guide-scene','1')}catch(e){}</script>"
+    mins = [minutes(c) for c in CH.values()]
+    note = h['listNote'].format(a=min(mins), b=max(mins))
     main = f'''<main id="main">
-<div class="wrap hero"><h1>{e(h["title"])}</h1><p class="lead">{e(h["lead"])}</p>
+<div class="wrap hero"><div><h1>{"".join(f"<span>{e(x)}</span>" for x in re.split("(?<=，)", h["title"]))}</h1><p class="lead">{e(h["lead"])}</p>
 <div class="row"><a class="btn" href="{SITE["reading"][0]}.html" data-start>{e(h["startBtn"])}</a></div></div>
-<div class="band" id="chapters"><div class="wrap"><div class="subjects">{subs}</div><p class="small muted chnote">章號沿用官方編號，依建議順序排列。</p></div></div>
-<div class="band" id="map"><div class="wrap"><h2>{e(h["mapTitle"])}</h2>
-{video(h["video"], False) if h.get("video") else ""}<div class="trace">{stops}</div>
-<p class="across"><b>{e(h["acrossLabel"])}</b>{across}</p></div></div>
-<div class="band"><div class="wrap"><div class="tools">{tools}</div></div></div>
+{once}<div class="scene">{scene}</div></div>
+<div class="band" id="chapters"><div class="wrap"><p class="muted chnote">{e(note)}</p><div class="subjects">{subs}</div></div></div>
 </main>'''
     page('index.html', SITE['name'], main, SITE['description'], jsonld={'@context': 'https://schema.org', '@type': 'WebSite', 'name': SITE['name'], 'url': SITE['url'], 'description': SITE['description'], 'inLanguage': 'zh-Hant', 'author': {'@type': 'Person', 'name': SITE['author']}, 'license': 'https://creativecommons.org/licenses/by/4.0/'})
 
@@ -481,10 +494,10 @@ def check_qfig(q, seen):
             if seen.get('css:' + n, qid) != qid:
                 problems.append(f'{where}: animation name {n} is also used by question {seen["css:" + n]}')
             seen['css:' + n] = qid
-    # Phones show it about 300 px wide: few labels, none in the small ts size.
+    # Phones show it about 300 px wide: few labels (a two-by-two grid with its headings needs seven), none in the small ts size.
     labels = {re.sub(r'<[^>]+>', '', t).strip() for t in re.findall(r'<text\b[^>]*>(.*?)</text>', svg, re.S)}
-    if len(labels) > 6:
-        problems.append(f'{where}: {len(labels)} different labels (at most 6)')
+    if len(labels) > 7:
+        problems.append(f'{where}: {len(labels)} different labels (at most 7)')
     if re.search(r'<(?:text|tspan)\b[^>]*class="[^"]*\bts\b', svg):
         problems.append(f'{where}: text is too small at phone width; use t or larger, not ts')
     if 'figcap' in q and not (isinstance(q['figcap'], str) and 0 < len(q['figcap']) <= 40):
@@ -567,9 +580,9 @@ def practice():
     main = f'''<main id="main" class="wrap page"><h1>練習</h1>
 <p class="nojs">練習需要 JavaScript，請開啟後重新整理。</p>
 <div class="panel noprint jsonly" id="quizSetup"><div class="formgrid"><div class="qmain">
+<fieldset class="fmode"><legend>方式</legend><div class="seg"><label><input type="radio" name="fMode" value="learn" checked><span>逐題看解析</span></label><label><input type="radio" name="fMode" value="exam"><span>限時作答</span></label></div></fieldset>
 <label for="fSubject">科目<select id="fSubject"><option value="">兩科</option>{opts}</select></label>
 <label for="fChapter">章節<select id="fChapter"></select></label>
-<label for="fMode">方式<select id="fMode"><option value="learn">逐題看解析</option><option value="exam">限時（每題 90 秒，本站估算）</option></select></label>
 </div><div class="qside">
 <label for="fCount">題數<select id="fCount"><option value="5">5 題</option><option value="10" selected>10 題</option><option value="25">25 題</option><option value="50">50 題</option><option value="0">全部</option></select></label>
 <button type="button" class="btn" id="qStart">開始</button><p class="small muted" id="fAvail" role="status"></p></div></div></div>
@@ -689,14 +702,26 @@ def chip(href, c):
 # Only static figures with an upright phone drawing; a step figure is shown as its last step, the whole story at once.
 # Eight pictures keep the page under its 120 KB budget with room to spare (each adds about 5 KB with its phone copy).
 GLOSS_FIGS = {'s1-21': ('three-layers', 0), 's1-32': ('interfaces', 0), 's1-22': ('road-and-language', 0), 's1-25': ('symmetric-asymmetric', 0),
-              's1-11': ('ai-in-aiot', 0), 's1-12': ('integrated-cycle', 0), 's2-11': ('edge-fog-cloud', 0), 's2-23': ('isa-95', 0)}
+              's1-11': ('deep-learning', 0), 's1-12': ('integrated-cycle', 0), 's2-11': ('edge-fog-cloud', 0), 's2-23': ('isa-95', 0)}
 
 
 def last_step(svg, n):
-    # Keep the parts shown at step n (and the parts always shown), drop the rest, and lose the step marks.
-    svg = re.sub(r'<(\w+)[^<>]*\sdata-s="([^"]+)"[^<>]*?(?:/>|>[^<]*(?:<tspan[^<>]*>[^<]*</tspan>[^<]*)*</>)',
-                 lambda m: m[0] if str(n) in m[2].split() else '', svg)
-    return re.sub(r'\sdata-s="[^"]+"', '', svg)
+    """The figure as it stands at step n: parts marked for other steps are dropped (whole groups included), and the step marks go."""
+    out, pos, skip = [], 0, 0  # skip: how many tags deep we are inside a dropped part
+    for m in re.finditer(r'<(/?)([\w-]+)([^<>]*?)(/?)>', svg):
+        text, pos = svg[pos:m.start()], m.end()
+        if not skip:
+            out.append(text)
+        close, attrs, alone = m[1], m[3], m[4]
+        if skip:
+            skip += -1 if close else 0 if alone else 1
+            continue
+        s = re.search(r'\sdata-s="([^"]+)"', attrs)
+        if s and str(n) not in s[1].split():
+            skip = 0 if alone else 1
+            continue
+        out.append(m[0])
+    return re.sub(r'\sdata-s="[^"]+"', '', ''.join(out) + svg[pos:])
 
 
 def glossary():
@@ -736,7 +761,7 @@ def glossary():
         cells = ''.join(f'<div><b>{e(x["term"])}</b><span>{e(x["gist"])}</span></div>' for x in g['items'])
         tip = f'<p class="tip">{e(g["tip"])}</p>' if g.get('tip') else ''
         href = g['chapter'] + '.html' + ('#' + g['sec'] if g.get('sec') else '')
-        conf += f'<div class="conf{" wide" if len(g["items"]) > 3 else ""}" id="conf-{g["cid"]}" data-s="{c["subject"]}"><h3>{e(g["title"])}</h3><div class="cg" style="--n:{len(g["items"])}">{cells}</div>{tip}<a class="small" href="{href}">{e(c["code"] + " " + c["title"])}</a></div>'
+        conf += f'<div class="conf{" wide" if len(g["items"]) > 3 else ""}" id="conf-{g["cid"]}" data-s="{c["subject"]}"><h3 class="sr">{e(g["title"])}</h3><div class="cg" style="--n:{len(g["items"])}">{cells}</div>{tip}<a class="small" href="{href}">{e(c["code"] + " " + c["title"])}</a></div>'
     opts = ''.join(f'<option value="{s}">{e(SUBJ[s]["short"])}</option>' for s in SUBJ)
     views = '<button type="button" data-v="ch" aria-pressed="true">依章節</button><button type="button" data-v="az" aria-pressed="false">依名稱</button>' + (f'<button type="button" id="conf" data-v="conf" aria-pressed="false">易混淆（{len(groups_c)} 組）</button>' if conf else '')
     main = f'''<main id="main" class="wrap page gloss"><h1>關鍵字</h1>
@@ -756,15 +781,32 @@ def guide_diff(x):
 REF_FIGS = {'s1-21': 'osi-tcpip', 's1-25': 'symmetric-asymmetric'}
 
 
+def scripts_(t):
+    """x_max and 2^N as real subscripts and superscripts."""
+    return re.sub(r'\^(\w)', r'<sup>\1</sup>', re.sub(r'_([A-Za-z0-9]+)', r'<sub>\1</sub>', e(t)))
+
+
+def formula(t):
+    """One formula line. {a|b} is a fraction with a real bar; the label reads it aloud as one line of text."""
+    said = re.sub(r'\{([^|{}]*)\|([^{}]*)\}', lambda m: ' ÷ '.join(f'({x})' if ' ' in x else x for x in (m[1], m[2])), t)
+    said = re.sub(r'\^(\w)', r' 的 \1 次方', said)
+    shown = re.sub(r'\{([^|{}]*)\|([^{}]*)\}', r'<span class="frac"><span>\1</span><span>\2</span></span>', scripts_(t))
+    return f'<p><span role="math" aria-label="{e(re.sub("[_^]", "", said))}">{shown}</span></p>'
+
+
 def reference():
     # Formula cards: chapter label before the name, one formula per line, the worked example under a quiet 「例」, the note last and muted.
-    def lines(t):
-        return [x.strip() for x in t.split('；') if x.strip()]
+    def lines(t, name):
+        out = [x.strip() for x in t.split('；') if x.strip()]
+        # 「；」 starts a new line, so it must not sit inside a bracket.
+        if any(x.count('（') != x.count('）') or x.count('(') != x.count(')') or x.count('{') != x.count('}') for x in out):
+            problems.append(f'formula {name}: a bracket is cut in two by 「；」: {t}')
+        return out
     def card(f):
         c = CH[f['chapter']]
-        expr = ''.join(f'<p>{e(x)}</p>' for x in lines(f['expr']))
-        eg = '<div class="feg"><span class="lb">例</span><div>' + ''.join(f'<p>{e(x)}</p>' for x in lines(f['eg'])) + '</div></div>' if f.get('eg') else ''
-        note = f'<p class="fnote">{e(f["note"])}</p>' if f.get('note') else ''
+        expr = ''.join(formula(x) for x in lines(f['expr'], f['name']))
+        eg = '<div class="feg"><span class="lb">例</span><div>' + ''.join(f'<p>{scripts_(x)}</p>' for x in lines(f['eg'], f['name'])) + '</div></div>' if f.get('eg') else ''
+        note = f'<p class="fnote">{scripts_(f["note"])}</p>' if f.get('note') else ''
         return f'<div class="fm"><h4><a class="tag" href="{f["chapter"]}.html" aria-label="{e(c["code"] + " " + c["title"])}">{e(c["code"])}</a> {e(f["name"])}</h4><div class="fx">{expr}</div>{eg}{note}</div>'
     # Formulas follow the reading order, split by subject like the chapter cards.
     fms = sorted(SITE['formulas'], key=lambda f: SITE['reading'].index(f['chapter']))
@@ -813,7 +855,7 @@ def exam():
                 alias = '' if c['title'] == c['official'] else f'（本站：{e(c["title"])}）'
                 head = f'<th scope="rowgroup" rowspan="{n_sub}" class="nw">{e(sub["short"])}</th>' if ti == 0 and ci == 0 else ''
                 head += f'<td rowspan="{len(tp["chapters"])}">{e(tp["name"])}</td>' if ci == 0 else ''
-                scope += f'<tr>{head}<td><a href="{cid}.html"><span class="tag {c["subject"]}">{e(c["code"])}</span> {e(c["official"])}</a>{alias}</td></tr>'
+                scope += f'<tr>{head}<td>{chlink(cid, c["official"])}{alias}</td></tr>'
     links = ''.join(f'<li><a href="{u}" rel="noopener" target="_blank">{e(t)}</a></li>' for t, u in x['links'])
     tips = ''.join(f'<li>{e(t)}</li>' for t in x['tips'])
     # Published-paper map: question number -> our wording of the concept -> the section that teaches it. No question text, options or answers.
@@ -841,18 +883,18 @@ def exam():
                         continue
                     # A link into the other subject says so, because 1-2 and 1.2 are easy to mix up.
                     other = SUBJ[CH[cid]['subject']]['short'] + ' ' if CH[cid]['subject'] != p['id'] else ''
-                    cells.append(f'<a href="{cid}.html#{sid}"><span class="tag {CH[cid]["subject"]}">{e(other + CH[cid]["code"])}</span> {e(sec["h"])}</a>')
+                    cells.append(chlink(cid, sec['h'], other + CH[cid]['code'], '#' + sid))
                 flag = ' <span class="pill" title="官方用語或答案依據和通行說法不同，該節有說明">說法不同</span>' if len(it) > 3 and it[3] == '說法' else ''
                 trs += f'<tr><th scope="row">{n}</th><td>{e(concept)}{flag}</td><td>{"<br>".join(cells)}</td></tr>'
             # Closed by default on every width; data-keep remembers it for this tab, so going back from a section lands on the open table.
             pmap += (f'<details class="more" id="papers-{p["id"]}" data-keep><summary>{e(p["name"])}（{len(p["items"])} 題）</summary>'
-                     f'<div class="tblwrap facts pmap" tabindex="0" role="region" aria-label="表格，可左右捲動"><table><thead><tr><th>題</th><th>觀念</th><th>本站小節</th></tr></thead><tbody>{trs}</tbody></table></div></details>')
+                     f'<div class="tblwrap facts pmap"><table><thead><tr><th>題</th><th>觀念</th><th>本站小節</th></tr></thead><tbody>{trs}</tbody></table></div></details>')
         intro = e(m['intro']).replace('官方學習資源', f'<a href="{x["links"][1][1]}" rel="noopener" target="_blank">官方學習資源</a>', 1)
         pmap = f'<h2 id="papers">{e(m["title"])}</h2><p>{intro}</p><p class="small muted">{e(m["note"])}</p>{pmap}'
     main = f'''<main id="main" class="wrap page read"><h1>考試資訊</h1>{f'<p class="intro">{e(x["intro"])}</p>' if x["intro"] else ""}
 <p class="small jump">本頁：<a href="#scope">考試範圍</a>・{'<a href="#papers">公告試題對照</a>・' if pmap else ''}<a href="#tips">作答提醒</a>・<a href="#official">官方資源</a></p>
-<div class="tblwrap facts" tabindex="0" role="region" aria-label="表格，可左右捲動"><table><tbody>{rows}</tbody></table></div><p class="small muted">{e(x["checked"])}</p>
-<h2 id="scope">考試範圍與本站章節</h2><div class="tblwrap facts" tabindex="0" role="region" aria-label="表格，可左右捲動"><table><thead><tr><th>科目</th><th>評鑑主題</th><th>評鑑內容</th></tr></thead><tbody>{scope}</tbody></table></div>
+<div class="tblwrap facts"><table><tbody>{rows}</tbody></table></div><p class="small muted">{e(x["checked"])}</p>
+<h2 id="scope">考試範圍與本站章節</h2><div class="tblwrap facts"><table><thead><tr><th>科目</th><th>評鑑主題</th><th>評鑑內容</th></tr></thead><tbody>{scope}</tbody></table></div>
 {pmap}
 <h2 id="tips">作答提醒</h2><ul>{tips}</ul>
 <h2 id="official">官方資源</h2><ul>{links}</ul></main>'''
